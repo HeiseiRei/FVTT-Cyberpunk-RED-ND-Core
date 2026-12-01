@@ -139,7 +139,7 @@ function CPRCharacterActorSheetMixin(Base) {
     const prop = this.constructor._getObjProp(event);
     let newValue = event.currentTarget.dataset.equipState;
     const menu = event.currentTarget.closest(".gear-equip-menu");
-    menu.hidePopover();
+    menu?.hidePopover();
     if (!item || !["owned", "carried", "equipped"].includes(newValue)) return;
     if (item.system.equipped === newValue) return;
 

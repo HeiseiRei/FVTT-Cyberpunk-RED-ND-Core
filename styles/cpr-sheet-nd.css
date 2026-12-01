@@ -2137,7 +2137,7 @@
 .cpr-nd-inventory-row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   min-height: 46px;
@@ -2148,6 +2148,18 @@
 
 .cpr-nd-inventory-row[hidden] {
   display: none;
+}
+
+.cpr-nd-inventory-row.is-favorited::after {
+  position: absolute;
+  z-index: 1;
+  bottom: -1px;
+  left: 2px;
+  width: 33.3333%;
+  height: 2px;
+  background: #f3b72c;
+  content: "";
+  pointer-events: none;
 }
 
 .cpr-nd-inventory-item-name {
@@ -2193,7 +2205,7 @@
 }
 
 .cpr-nd-inventory-amount {
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 1;
   text-align: right;
 }
@@ -2220,14 +2232,7 @@
 }
 
 .cpr-nd-inventory-actions {
-  grid-column: 2;
-  grid-row: 1;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  opacity: 1;
-  pointer-events: auto;
+  display: none;
 }
 
 .cpr-nd-inventory-actions > a,
@@ -2406,7 +2411,7 @@
 }
 
 .cpr-nd-loadout .cpr-nd-inventory-row {
-  grid-template-columns: minmax(0, 1fr) minmax(105px, auto) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(105px, auto);
 }
 
 .cpr-nd-loadout .cpr-nd-ammo-meter {
@@ -3065,6 +3070,85 @@
   border-color: rgb(255 60 87 / 60%);
   color: #ff5268;
   background: rgb(255 60 87 / 8%);
+}
+
+.cpr-nd-inventory-context-menu {
+  position: absolute;
+  z-index: 10000;
+  display: grid;
+  min-width: 220px;
+  max-height: calc(100% - 16px);
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid rgb(0 229 255 / 55%);
+  background: rgb(5 11 17 / 98%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 55%);
+}
+
+.cpr-nd-inventory-context-menu[hidden] {
+  display: none;
+}
+
+.cpr-nd-inventory-context-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: #ffffff;
+  background: transparent;
+  cursor: pointer;
+  font: 700 0.65rem var(--cpr-font-primary);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.cpr-nd-inventory-menu-icon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+
+.cpr-nd-inventory-menu-icon.is-trailing-icon {
+  margin-left: auto;
+}
+
+.cpr-nd-inventory-equip-submenu {
+  display: grid;
+  gap: 2px;
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid rgb(0 229 255 / 35%);
+}
+
+.cpr-nd-inventory-equip-submenu[hidden] {
+  display: none;
+}
+
+.cpr-nd-inventory-context-menu button:hover,
+.cpr-nd-inventory-context-menu button:focus-visible {
+  border-color: rgb(0 229 255 / 45%);
+  color: #f3b72c;
+  background: rgb(0 229 255 / 8%);
+}
+
+.cpr-nd-inventory-context-menu button.is-danger:hover,
+.cpr-nd-inventory-context-menu button.is-danger:focus-visible {
+  border-color: rgb(255 60 87 / 60%);
+  color: #ff5268;
+  background: rgb(255 60 87 / 8%);
+}
+
+.cpr-nd-inventory-context-menu button[aria-checked="true"] {
+  color: var(--cpr-nd-yellow);
 }
 
 .cpr-nd-network-block-editor {

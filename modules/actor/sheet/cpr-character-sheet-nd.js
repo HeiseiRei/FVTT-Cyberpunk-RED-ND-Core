@@ -78,6 +78,59 @@ const LIFEPATH_POSTERS_FLAG = "lifepathPosters";
 const LIFEPATH_TRACE_HEADERS_FLAG = "lifepathTraceHeaders";
 const CUSTOM_NETWORK_BLOCKS_FLAG = "customNetworkBlocks";
 const DOSSIER_PORTRAIT_FLAG = "dossierPortrait";
+const INVENTORY_MENU_ICON_PATHS = {
+  carried: "M4 8h16v12H4zM8 8V5h8v3",
+  chevron: "m9 18 6-6-6-6",
+  cyberware: "M8 3v4m8-4v4m0 10v4m-8-4v4M3 8h4m10 0h4m-18 8h4m10 0h4M7 7h10v10H7z",
+  delete: "M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6",
+  edit: "M4 16.5V20h3.5L19 8.5 15.5 5 4 16.5zM13.5 7l3.5 3.5",
+  equipped: "M5 12l4 4L19 6",
+  favorite: "m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3z",
+  generic: "M5 12h.01M12 12h.01M19 12h.01",
+  install: "M12 4v11m-4-4 4 4 4-4M5 20h14",
+  owned: "M4 5h16v14H4zM8 9h8m-8 4h8",
+  programs: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  reload: "M20 11a8 8 0 0 0-14-5L4 8m0-4v4h4m-4 5a8 8 0 0 0 14 5l2-2m0 4v-4h-4",
+  repair: "m14 6 4-3 3 3-3 4-3-1-7 7a2 2 0 0 1-3-3l7-7-1-3z",
+  split: "M5 5l7 7-7 7m7-7h7m-4-4 4 4-4 4",
+  swap: "M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4",
+  snort: "M7 17a4 4 0 0 1 0-6l4-4a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0zM9 9l6 6",
+};
+const INVENTORY_MENU_ICON_NS = "http://www.w3.org/2000/svg";
+
+function createInventoryMenuIcon(name) {
+  const svg = document.createElementNS(INVENTORY_MENU_ICON_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("focusable", "false");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("cpr-nd-inventory-menu-icon");
+
+  const path = document.createElementNS(INVENTORY_MENU_ICON_NS, "path");
+  path.setAttribute("d", INVENTORY_MENU_ICON_PATHS[name] ?? INVENTORY_MENU_ICON_PATHS.generic);
+  svg.append(path);
+  return svg;
+}
+
+function getInventoryMenuActionIcon(control) {
+  if (control.classList.contains("repair")) return "repair";
+  if (control.classList.contains("install-remove-cyberware")) return "cyberware";
+
+  const actionIcons = {
+    delete: "delete",
+    favorite: "favorite",
+    "install-item": "install",
+    "manage-programs": "programs",
+    "manage-upgrades": "upgrade",
+    "reload-ammo": "reload",
+    "select-ammo": "swap",
+    snort: "snort",
+    split: "split",
+    "uninstall-item": "install",
+  };
+  return actionIcons[control.dataset.actionType]
+    ?? actionIcons[control.dataset.action]
+    ?? "generic";
+}
 
 function getSkillView(skill, actor) {
   const rank = Number(skill.system.level) || 0;
@@ -426,6 +479,10 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       if (traceMenu && !clickTarget?.closest("[data-cpr-nd-network-context-menu]")) {
         traceMenu.hidden = true;
       }
+      const inventoryMenu = surface.querySelector("[data-cpr-nd-inventory-context-menu]");
+      if (inventoryMenu && !clickTarget?.closest("[data-cpr-nd-inventory-context-menu]")) {
+        inventoryMenu.hidden = true;
+      }
       const primaryTab = clickTarget?.closest("[data-action='tab'][data-group='primary']");
       if (primaryTab) {
         this.element.classList.toggle("cpr-nd-dossier-active", primaryTab.dataset.tab === "dossier");
@@ -474,10 +531,18 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
 
     surface.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
+      let menuClosed = false;
       const traceMenu = surface.querySelector("[data-cpr-nd-network-context-menu]");
-      if (!traceMenu || traceMenu.hidden) return;
-      traceMenu.hidden = true;
-      event.preventDefault();
+      if (traceMenu && !traceMenu.hidden) {
+        traceMenu.hidden = true;
+        menuClosed = true;
+      }
+      const inventoryMenu = surface.querySelector("[data-cpr-nd-inventory-context-menu]");
+      if (inventoryMenu && !inventoryMenu.hidden) {
+        inventoryMenu.hidden = true;
+        menuClosed = true;
+      }
+      if (menuClosed) event.preventDefault();
     });
 
     surface.addEventListener("contextmenu", (event) => {
@@ -490,6 +555,7 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
         if (!this.isEditable) return;
         const traceMenu = surface.querySelector("[data-cpr-nd-network-context-menu]");
         if (!traceMenu) throw new Error("Unable to open the Lifepath trace menu.");
+        surface.querySelector("[data-cpr-nd-inventory-context-menu]")?.setAttribute("hidden", "");
         traceMenu.dataset.traceType = traceCard.dataset.cprNdTraceType;
         traceMenu.dataset.lifepathId = traceCard.dataset.lifepathId ?? "";
         traceMenu.dataset.networkBlockId = traceCard.dataset.networkBlockId ?? "";
@@ -510,6 +576,20 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
         traceMenu.style.left = `${left}px`;
         traceMenu.style.top = `${top}px`;
         traceMenu.querySelector("button")?.focus({ preventScroll: true });
+        return;
+      }
+
+      const inventoryRow = event.target instanceof Element
+        ? event.target.closest(".cpr-nd-inventory-row.item[data-item-id]")
+        : null;
+      if (inventoryRow) {
+        event.preventDefault();
+        event.stopPropagation();
+        try {
+          this.#showInventoryContextMenu(event, inventoryRow, surface);
+        } catch (error) {
+          this.#reportError("Could not open the inventory item menu.", error);
+        }
         return;
       }
 
@@ -1002,6 +1082,140 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
     if (count) count.textContent = `${Array.from(rows).filter((row) => !row.hidden).length} ITEMS`;
   }
 
+  #showInventoryContextMenu(event, row, surface) {
+    const item = this.document.items.get(row.dataset.itemId);
+    if (!item) throw new Error(`Inventory item ${row.dataset.itemId} is no longer on this character.`);
+    const menu = surface.querySelector("[data-cpr-nd-inventory-context-menu]");
+    if (!menu) throw new Error("Unable to open the inventory item menu.");
+
+    const actions = [];
+    menu.replaceChildren();
+    menu.setAttribute("aria-label", `${item.name} actions`);
+    this._ndInventoryContextActions = actions;
+
+    const addMenuItem = (label, action, options = {}, parent = menu) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("role", "menuitem");
+      button.dataset.cprNdAction = action;
+      button.dataset.itemId = item.id;
+      button.append(createInventoryMenuIcon(options.icon ?? "generic"));
+      const labelElement = document.createElement("span");
+      labelElement.textContent = label;
+      button.append(labelElement);
+      if (options.danger) button.classList.add("is-danger");
+      if (options.equipState) {
+        button.dataset.equipState = options.equipState;
+        button.setAttribute("role", "menuitemradio");
+        button.setAttribute("aria-checked", String(item.system.equipped === options.equipState));
+      }
+      if (options.expands) button.setAttribute("aria-expanded", "false");
+      if (options.control) {
+        button.dataset.controlIndex = String(actions.push(options.control) - 1);
+      }
+      parent.append(button);
+      return button;
+    };
+
+    if (this.isEditable) {
+      const editButton = row.querySelector(".item-edit");
+      if (editButton) {
+        addMenuItem(
+          editButton.getAttribute("aria-label") || "EDIT ITEM",
+          "inventory-item-control",
+          { control: editButton, icon: "edit" }
+        );
+      }
+
+      if (row.querySelector(".gear-equip-toggle")) {
+        const equipmentMenu = document.createElement("div");
+        equipmentMenu.className = "cpr-nd-inventory-equip-submenu";
+        equipmentMenu.dataset.cprNdInventoryEquipMenu = "";
+        equipmentMenu.setAttribute("role", "menu");
+        equipmentMenu.hidden = true;
+        for (const [state, labelKey] of [
+          ["equipped", "CPR.characterSheetND.inventory.equipState.equipped"],
+          ["carried", "CPR.characterSheetND.inventory.equipState.carried"],
+          ["owned", "CPR.characterSheetND.inventory.equipState.owned"],
+        ]) {
+          addMenuItem(
+            game.i18n.localize(labelKey),
+            "inventory-equip-state",
+            {
+              equipState: state,
+              icon: state === "equipped" ? "equipped" : state,
+            },
+            equipmentMenu
+          );
+        }
+        const currentState = game.i18n.localize(
+          EQUIP_STATE_LABELS[item.system.equipped] ?? EQUIP_STATE_LABELS.owned
+        );
+        const equipmentToggle = addMenuItem(
+          `EQUIPMENT STATE: ${currentState}`,
+          "toggle-inventory-equip-menu",
+          { icon: "equipped", expands: true }
+        );
+        const chevron = createInventoryMenuIcon("chevron");
+        chevron.classList.add("is-trailing-icon");
+        equipmentToggle.append(chevron);
+        menu.append(equipmentMenu);
+      }
+
+      const itemControls = row.querySelectorAll(
+        ".cpr-nd-inventory-actions .item-action, "
+        + ".cpr-nd-inventory-actions .repair, "
+        + ".cpr-nd-inventory-actions .install-remove-cyberware"
+      );
+      for (const control of itemControls) {
+        const actionType = control.dataset.actionType;
+        const action = control.dataset.action;
+        const isFavorite = actionType === "favorite";
+        const label = isFavorite
+          ? item.system.favorite ? "UNPIN ITEM" : "PIN ITEM"
+          : control.classList.contains("install-remove-cyberware")
+            ? game.i18n.localize(
+              item.system.isInstalled
+                ? "CPR.actorSheets.commonActions.uninstall"
+                : "CPR.global.generic.install"
+            )
+            : control.querySelector("[data-tooltip]")?.getAttribute("data-tooltip")
+              ?? control.getAttribute("aria-label")
+              ?? actionType
+              ?? action;
+        if (!label) continue;
+        addMenuItem(label, "inventory-item-control", {
+          control,
+          icon: getInventoryMenuActionIcon(control),
+          danger: control.dataset.actionType === "delete",
+        });
+      }
+    }
+
+    menu.hidden = false;
+    const positionRoot = menu.offsetParent;
+    if (!(positionRoot instanceof HTMLElement)) {
+      throw new Error("Unable to determine the inventory menu position.");
+    }
+    const rootBounds = positionRoot.getBoundingClientRect();
+    const scaleX = rootBounds.width > 0 ? positionRoot.offsetWidth / rootBounds.width : 1;
+    const scaleY = rootBounds.height > 0 ? positionRoot.offsetHeight / rootBounds.height : 1;
+    const rowBounds = row.getBoundingClientRect();
+    const clientX = event.clientX || rowBounds.left;
+    const clientY = event.clientY || rowBounds.top;
+    const left = (clientX - rootBounds.left) * scaleX - positionRoot.clientLeft;
+    const top = (clientY - rootBounds.top) * scaleY - positionRoot.clientTop;
+    menu.style.left = `${Math.min(
+      Math.max(8, left),
+      Math.max(8, positionRoot.clientWidth - menu.offsetWidth - 8)
+    )}px`;
+    menu.style.top = `${Math.min(
+      Math.max(8, top),
+      Math.max(8, positionRoot.clientHeight - menu.offsetHeight - 8)
+    )}px`;
+    menu.querySelector("button")?.focus({ preventScroll: true });
+  }
+
   async #reorderWeapons(draggedId, targetId, clientY, targetCard) {
     const weaponIds = Array.from(this.document.itemTypes.weapon ?? [])
       .sort((a, b) => Number(b.system.equipped === "equipped") - Number(a.system.equipped === "equipped"))
@@ -1188,6 +1402,9 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
   async #handleAction(target, event) {
     const action = target.dataset.cprNdAction;
     const id = target.dataset.itemId;
+    if (action !== "toggle-inventory-equip-menu") {
+      target.closest("[data-cpr-nd-inventory-context-menu]")?.setAttribute("hidden", "");
+    }
 
     if (action?.startsWith("trace-")) {
       await this.#handleTraceContextAction(target, action);
@@ -1202,6 +1419,41 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       const item = this.document.items.get(id);
       if (!item) throw new Error(`Inventory item ${id} is no longer on this character.`);
       await item.sheet.render(true, { editable: this.isEditable });
+      return;
+    }
+    if (action === "toggle-inventory-equip-menu") {
+      const submenu = target.nextElementSibling;
+      if (!submenu?.matches("[data-cpr-nd-inventory-equip-menu]")) {
+        throw new Error("The equipment-state menu is unavailable.");
+      }
+      submenu.hidden = !submenu.hidden;
+      target.setAttribute("aria-expanded", String(!submenu.hidden));
+      return;
+    }
+    if (action === "inventory-item-control") {
+      const index = Number(target.dataset.controlIndex);
+      const control = this._ndInventoryContextActions?.[index];
+      if (!Number.isInteger(index) || !control?.isConnected) {
+        throw new Error("The selected inventory action is no longer available.");
+      }
+      control.click();
+      return;
+    }
+    if (action === "inventory-equip-state") {
+      if (!this.isEditable) return;
+      const item = this.document.items.get(id);
+      const state = target.dataset.equipState;
+      if (!item || !["owned", "carried", "equipped"].includes(state)) {
+        throw new Error(`Invalid equipment state for inventory item ${id}.`);
+      }
+      const equipOption = document.createElement("button");
+      equipOption.dataset.itemId = item.id;
+      equipOption.dataset.itemProp = "system.equipped";
+      equipOption.dataset.equipState = state;
+      await this._setEquipState({
+        currentTarget: equipOption,
+        preventDefault() {},
+      });
       return;
     }
     if (action === "adjust-armor") {

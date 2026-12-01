@@ -42,7 +42,7 @@
               <section class="cpr-nd-loadout-group cpr-nd-inventory-group" data-inventory-group data-group-category="{{group.category}}">
                 <div class="cpr-nd-panel-label"><span>{{group.label}}</span><span>{{group.rows.length}} ITEMS</span></div>
                 {{#each group.rows as |row|}}
-                  <article class="cpr-nd-inventory-row item-row item" data-item-id="{{row.item.id}}" data-filter-category="{{row.category}}" data-searchable-text="{{row.searchableText}}" {{#if row.draggable}}draggable="true"{{/if}}>
+                  <article class="cpr-nd-inventory-row item-row item{{#if row.item.system.favorite}} is-favorited{{/if}}" data-item-id="{{row.item.id}}" data-filter-category="{{row.category}}" data-searchable-text="{{row.searchableText}}" {{#if row.draggable}}draggable="true"{{/if}}>
                     <div class="cpr-nd-inventory-item-name">
                       <button type="button" class="gear-name-toggle" aria-expanded="false" aria-controls="gear-description-{{row.item.id}}">
                         <img src="{{row.item.img}}" alt=""><span>{{row.item.name}}<small>{{row.equipLabel}}</small></span>
@@ -85,7 +85,7 @@
               <section class="cpr-nd-inventory-group" data-inventory-group data-group-category="{{group.category}}">
                 <div class="cpr-nd-inventory-group-label"><span>{{group.label}}</span><b>{{group.rows.length}}</b></div>
                 {{#each group.rows as |row|}}
-                  <article class="cpr-nd-inventory-row item-row item" data-item-id="{{row.item.id}}" data-filter-category="{{row.category}}" data-searchable-text="{{row.searchableText}}" {{#if row.draggable}}draggable="true"{{/if}}>
+                  <article class="cpr-nd-inventory-row item-row item{{#if row.item.system.favorite}} is-favorited{{/if}}" data-item-id="{{row.item.id}}" data-filter-category="{{row.category}}" data-searchable-text="{{row.searchableText}}" {{#if row.draggable}}draggable="true"{{/if}}>
                     <div class="cpr-nd-inventory-item-name">
                       <button type="button" class="gear-name-toggle" aria-expanded="false" aria-controls="gear-description-{{row.item.id}}">
                         <img src="{{row.item.img}}" alt=""><span>{{row.item.name}}<small>{{row.typeLabel}}{{#if row.equipLabel}} · {{row.equipLabel}}{{/if}}</small></span>
@@ -108,6 +108,8 @@
           </div>
         </section>
       </div>
+      <div class="cpr-nd-inventory-context-menu" data-cpr-nd-inventory-context-menu
+        role="menu" aria-label="Inventory item actions" hidden></div>
     </div>
   </section>
   <div class="tab active cpr-nd-dashboard" data-group="primary" data-tab="dashboard">
