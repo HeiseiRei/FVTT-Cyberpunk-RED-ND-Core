@@ -165,6 +165,22 @@ function getWeaponOrder(actor) {
   return actor.flags[LEGACY_WEAPON_ORDER_SCOPE]?.weaponOrder?.ids;
 }
 
+function getInventoryCategoryOrder(actor, category, inventoryOrder = actor.getFlag(game.system.id, "inventoryOrder")) {
+  const ids = category === "weapon"
+    ? getWeaponOrder(actor)
+    : inventoryOrder?.[category]?.ids;
+  return Array.isArray(ids) ? ids : [];
+}
+
+function sortInventoryCategoryItems(items, order) {
+  const orderIndex = new Map(order.map((id, index) => [id, index]));
+  return Array.from(items).sort((a, b) => {
+    const indexA = orderIndex.get(a.id) ?? Number.MAX_SAFE_INTEGER;
+    const indexB = orderIndex.get(b.id) ?? Number.MAX_SAFE_INTEGER;
+    return indexA - indexB || a.name.localeCompare(b.name);
+  });
+}
+
 export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
   static DEFAULT_OPTIONS = {
     ...CPRCharacterActorSheetV2.DEFAULT_OPTIONS,
@@ -349,10 +365,15 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       ...pinnedLifepath.map((pin) => ({ ...pin, isEmpty: false })),
       ...Array.from({ length: 3 - pinnedLifepath.length }, () => ({ isEmpty: true })),
     ];
-    const inventoryDocuments = INVENTORY_TYPES
-      .flatMap((type) => Array.from(actor.itemTypes[type] ?? []))
-      .filter((item) => item.type !== "cyberware" || !item.system.isInstalled)
-      .sort((a, b) => a.name.localeCompare(b.name));
+    const inventoryOrder = actor.getFlag(game.system.id, "inventoryOrder");
+    const inventoryDocuments = INVENTORY_TYPES.flatMap((type) => {
+      const categoryItems = Array.from(actor.itemTypes[type] ?? [])
+        .filter((item) => item.type !== "cyberware" || !item.system.isInstalled);
+      return sortInventoryCategoryItems(
+        categoryItems,
+        getInventoryCategoryOrder(actor, type, inventoryOrder)
+      );
+    });
     const inventoryRows = inventoryDocuments.map((item) => {
       const typeLabel = game.i18n.localize(INVENTORY_CATEGORY_LABELS[item.type] ?? item.type);
       const amount = item.system.amount;
@@ -366,7 +387,7 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       return {
         item,
         category: item.type,
-        draggable: ["weapon", "armor"].includes(item.type),
+        draggable: true,
         searchableText: `${item.name} ${typeLabel}`.toLocaleLowerCase(game.i18n.lang),
         hasAmount: typeof amount === "number",
         typeLabel,
@@ -675,6 +696,8 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
     surface.addEventListener("dragend", (event) => {
       if (!(event.target instanceof Element)) return;
       this._draggedInventoryItemId = null;
+      surface.querySelectorAll(".cpr-nd-inventory-row.is-drop-target")
+        .forEach((row) => row.classList.remove("is-drop-target"));
       event.target.closest(".cpr-nd-weapon")?.classList.remove("is-dragging");
       surface.querySelectorAll(".cpr-nd-weapon.is-drop-target")
         .forEach((card) => card.classList.remove("is-drop-target"));
@@ -702,6 +725,21 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
 
       surface.querySelectorAll("[data-equip-drop].cpr-drop-target-active")
         .forEach((target) => target.classList.remove("cpr-drop-target-active"));
+      const inventoryRow = event.target instanceof Element
+        ? event.target.closest(".cpr-nd-inventory-row.item[data-item-id]")
+        : null;
+      const targetItem = inventoryRow
+        ? this.document.items.get(inventoryRow.dataset.itemId)
+        : null;
+      if (draggedItem && targetItem?.type === draggedItem.type && this.isEditable) {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        surface.querySelectorAll(".cpr-nd-inventory-row.is-drop-target")
+          .forEach((row) => row.classList.toggle("is-drop-target", row === inventoryRow));
+        return;
+      }
+      surface.querySelectorAll(".cpr-nd-inventory-row.is-drop-target")
+        .forEach((row) => row.classList.remove("is-drop-target"));
       if (!this._draggedWeaponId) return;
       const card = event.target instanceof Element
         ? event.target.closest(".cpr-nd-weapon[data-item-id]")
@@ -716,6 +754,35 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
 
     surface.addEventListener("drop", (event) => {
       if (this._draggedInventoryItemId) {
+        const inventoryRow = event.target instanceof Element
+          ? event.target.closest(".cpr-nd-inventory-row.item[data-item-id]")
+          : null;
+        if (inventoryRow) {
+          event.preventDefault();
+          event.stopPropagation();
+          const draggedItem = this.document.items.get(this._draggedInventoryItemId);
+          const targetItem = this.document.items.get(inventoryRow.dataset.itemId);
+          const draggedId = this._draggedInventoryItemId;
+          this._draggedInventoryItemId = null;
+          surface.querySelectorAll(".cpr-nd-inventory-row.is-drop-target")
+            .forEach((row) => row.classList.remove("is-drop-target"));
+          if (
+            draggedItem
+            && targetItem
+            && draggedItem.type === targetItem.type
+            && draggedId !== targetItem.id
+            && this.isEditable
+          ) {
+            void this.#reorderInventoryItems(
+              draggedItem,
+              targetItem,
+              event.clientY,
+              inventoryRow
+            ).catch((error) => this.#reportError("Could not reorder inventory items.", error));
+          }
+          return;
+        }
+
         const equipTarget = event.target instanceof Element
           ? event.target.closest("[data-equip-drop]")
           : null;
@@ -1238,6 +1305,41 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       + (clientY > targetCard.getBoundingClientRect().top + targetCard.offsetHeight / 2 ? 1 : 0);
     weaponIds.splice(insertIndex, 0, dragged);
     await this.document.setFlag(game.system.id, "weaponOrder", { ids: weaponIds });
+    await this.render(false);
+  }
+
+  async #reorderInventoryItems(draggedItem, targetItem, clientY, targetRow) {
+    const category = draggedItem.type;
+    const storedOrder = this.document.getFlag(game.system.id, "inventoryOrder");
+    const categoryItems = sortInventoryCategoryItems(
+      Array.from(this.document.itemTypes[category] ?? [])
+        .filter((item) => item.type !== "cyberware" || !item.system.isInstalled),
+      getInventoryCategoryOrder(this.document, category, storedOrder)
+    );
+    const itemIds = categoryItems.map((item) => item.id);
+    const fromIndex = itemIds.indexOf(draggedItem.id);
+    const targetIndex = itemIds.indexOf(targetItem.id);
+    if (fromIndex < 0 || targetIndex < 0) return;
+
+    const [draggedId] = itemIds.splice(fromIndex, 1);
+    const targetBounds = targetRow.getBoundingClientRect();
+    const insertIndex = itemIds.indexOf(targetItem.id)
+      + (clientY > targetBounds.top + targetBounds.height / 2 ? 1 : 0);
+    itemIds.splice(insertIndex, 0, draggedId);
+
+    if (category === "weapon") {
+      await this.document.setFlag(game.system.id, "weaponOrder", { ids: itemIds });
+    } else {
+      const inventoryOrder = storedOrder
+        && typeof storedOrder === "object"
+        && !Array.isArray(storedOrder)
+        ? foundry.utils.deepClone(storedOrder)
+        : {};
+      await this.document.setFlag(game.system.id, "inventoryOrder", {
+        ...inventoryOrder,
+        [category]: { ids: itemIds },
+      });
+    }
     await this.render(false);
   }
 
