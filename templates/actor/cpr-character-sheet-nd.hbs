@@ -330,42 +330,96 @@
         {{/if}}
         <div class="cpr-nd-network-feed">
           {{#each lifePathFields as |field|}}
-            <article class="cpr-nd-network-card cpr-nd-network-card-lifepath{{#if (cprCompare field.id "===" "familyCrisis")}} is-crisis{{/if}}"
+            <article class="cpr-nd-network-card cpr-nd-network-card-lifepath{{#if (cprCompare field.id "===" "familyCrisis")}} is-crisis{{/if}}{{#unless field.value}} is-empty{{/unless}}{{#if (cprCompare field.id "===" "roleLifepath")}} is-role-lifepath{{/if}}"
               data-cpr-nd-trace-type="lifepath" data-lifepath-id="{{field.id}}">
               {{#if field.poster}}
                 <div class="cpr-nd-network-poster">
                   <img src="{{field.poster}}" alt="">
+                  <span class="cpr-nd-network-poster-tag">{{field.header}}</span>
                 </div>
               {{/if}}
               <div class="cpr-nd-network-card-body">
                 <div class="cpr-nd-network-card-meta">
                   <span>{{field.header}}</span>
+                  <div class="cpr-nd-network-card-actions">
+                    {{#if ../isEditable}}
+                      <button type="button" data-cpr-nd-action="edit-lifepath-field" data-lifepath-id="{{field.id}}"
+                        data-tooltip="{{localize "CPR.characterSheetND.dossier.traceChangeText"}}"
+                        aria-label="{{localize "CPR.characterSheetND.dossier.traceChangeText"}}: {{field.label}}">
+                        <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" data-cpr-nd-action="change-lifepath-poster" data-lifepath-id="{{field.id}}"
+                        data-tooltip="{{localize "CPR.characterSheetND.dossier.traceChangePoster"}}"
+                        aria-label="{{localize "CPR.characterSheetND.dossier.traceChangePoster"}}: {{field.label}}">
+                        <i class="fa-solid fa-image" aria-hidden="true"></i>
+                      </button>
+                    {{/if}}
                   <button type="button" class="cpr-nd-lifepath-pin{{#if field.isPinned}} is-pinned{{/if}}"
                     data-cpr-nd-action="pin-lifepath" data-lifepath-id="{{field.id}}"
                     aria-label="{{#if field.isPinned}}{{localize "CPR.characterSheetND.dossier.unpin"}}{{else}}{{localize "CPR.characterSheetND.dossier.pin"}}{{/if}}: {{field.label}}"
                     aria-pressed="{{field.isPinned}}" {{#unless ../isEditable}}disabled{{/unless}}>
                     <i class="fa-solid fa-thumbtack" aria-hidden="true"></i>
                   </button>
+                  </div>
                 </div>
                 <h3>{{field.label}}</h3>
-                <p>{{#if field.value}}{{field.value}}{{else}}{{localize "CPR.characterSheetND.dossier.emptyRecord"}}{{/if}}</p>
+                {{#if field.value}}
+                  {{#if (cprCompare field.id "===" "roleLifepath")}}
+                    <div class="cpr-nd-network-qa-list">
+                      {{#each field.roleEntries as |entry|}}
+                        <div class="cpr-nd-network-qa-entry">
+                          {{#if entry.question}}<strong>{{entry.question}}</strong>{{/if}}
+                          <span>{{entry.answer}}</span>
+                        </div>
+                      {{/each}}
+                    </div>
+                  {{else}}
+                    <p>{{field.value}}</p>
+                  {{/if}}
+                {{else}}
+                  <p class="cpr-nd-network-empty">{{localize "CPR.characterSheetND.dossier.emptyRecord"}}</p>
+                {{/if}}
               </div>
             </article>
           {{/each}}
           {{#each customNetworkBlocks as |block|}}
-            <article class="cpr-nd-network-card cpr-nd-network-card-custom"
+            <article class="cpr-nd-network-card cpr-nd-network-card-custom{{#unless block.text}} is-empty{{/unless}}"
               data-cpr-nd-trace-type="custom" data-network-block-id="{{block.id}}">
               {{#if block.poster}}
                 <div class="cpr-nd-network-poster">
                   <img src="{{block.poster}}" alt="">
+                  <span class="cpr-nd-network-poster-tag">{{block.header}}</span>
                 </div>
               {{/if}}
               <div class="cpr-nd-network-card-body">
                 <div class="cpr-nd-network-card-meta">
                   <span>{{block.header}}</span>
+                  {{#if ../isEditable}}
+                    <div class="cpr-nd-network-card-actions">
+                      <button type="button" data-cpr-nd-action="edit-network-block" data-network-block-id="{{block.id}}"
+                        data-tooltip="{{localize "CPR.characterSheetND.dossier.editBlock"}}"
+                        aria-label="{{localize "CPR.characterSheetND.dossier.editBlock"}}: {{block.title}}">
+                        <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" data-cpr-nd-action="change-network-block-poster" data-network-block-id="{{block.id}}"
+                        data-tooltip="{{localize "CPR.characterSheetND.dossier.traceChangePoster"}}"
+                        aria-label="{{localize "CPR.characterSheetND.dossier.traceChangePoster"}}: {{block.title}}">
+                        <i class="fa-solid fa-image" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" class="is-danger" data-cpr-nd-action="delete-network-block" data-network-block-id="{{block.id}}"
+                        data-tooltip="{{localize "CPR.characterSheetND.dossier.deleteBlock"}}"
+                        aria-label="{{localize "CPR.characterSheetND.dossier.deleteBlock"}}: {{block.title}}">
+                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  {{/if}}
                 </div>
                 <h3>{{block.title}}</h3>
-                <p>{{#if block.text}}{{block.text}}{{else}}{{localize "CPR.characterSheetND.dossier.emptyRecord"}}{{/if}}</p>
+                {{#if block.text}}
+                  <p>{{block.text}}</p>
+                {{else}}
+                  <p class="cpr-nd-network-empty">{{localize "CPR.characterSheetND.dossier.emptyRecord"}}</p>
+                {{/if}}
               </div>
             </article>
         {{/each}}
@@ -394,8 +448,9 @@
       <aside class="cpr-nd-dossier-subject">
         <div class="cpr-nd-subject-frame">
           <div class="cpr-nd-subject-ruler" aria-label="{{localize "CPR.characterSheetND.dossier.heightRuler"}}">
-            <span>200 cm</span><i></i><span>190 cm</span><i></i><span>180 cm</span><i></i>
-            <span>170 cm</span><i></i><span>160 cm</span><i></i><span>150 cm</span><i></i><span>140 cm</span>
+            {{#each dossierRulerTicks as |tick|}}
+              <span>{{tick}} cm</span>{{#unless @last}}<i></i>{{/unless}}
+            {{/each}}
           </div>
           <span class="cpr-nd-subject-corner top-left"></span>
           <span class="cpr-nd-subject-corner top-right"></span>
@@ -425,6 +480,13 @@
             <span>{{localize "CPR.characterSheetND.dossier.status"}}: <b>{{localize "CPR.characterSheetND.dossier.active"}}</b></span>
             <span>{{localize "CPR.characterSheetND.dossier.ncpdFile"}} #904-B</span>
           </div>
+          {{#if isEditable}}
+            <label class="cpr-nd-subject-height-control">
+              <span>{{localize "CPR.characterSheetND.dossier.heightRuler"}}</span>
+              <input type="number" min="100" max="260" step="1" value="{{dossierRulerHeight}}"
+                data-cpr-nd-ruler-height aria-label="{{localize "CPR.characterSheetND.dossier.heightRuler"}}">
+            </label>
+          {{/if}}
           <button type="button" class="cpr-nd-subject-reputation" data-cpr-nd-action="open-ledger" data-ledger-property="reputation">
             {{localize "CPR.characterSheetND.dossier.reputation"}}: <strong>{{actor.system.reputation.value}}</strong>
           </button>

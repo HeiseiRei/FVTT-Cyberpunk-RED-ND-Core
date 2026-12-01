@@ -1384,7 +1384,7 @@
   "CPR.characterSheetND.dossier.roleLifepath": "Role lifepath",
   "CPR.characterSheetND.dossier.pin": "Pin to HUD",
   "CPR.characterSheetND.dossier.unpin": "Unpin from HUD",
-  "CPR.characterSheetND.dossier.heightRuler": "Height scale from 140 to 200 centimeters",
+  "CPR.characterSheetND.dossier.heightRuler": "Character height (cm)",
   "CPR.characterSheetND.dossier.rank": "RANK",
   "CPR.characterSheetND.dossier.unassigned": "UNASSIGNED",
   "CPR.characterSheetND.dossier.status": "STATUS",

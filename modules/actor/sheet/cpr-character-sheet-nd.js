@@ -78,6 +78,7 @@ const LIFEPATH_POSTERS_FLAG = "lifepathPosters";
 const LIFEPATH_TRACE_HEADERS_FLAG = "lifepathTraceHeaders";
 const CUSTOM_NETWORK_BLOCKS_FLAG = "customNetworkBlocks";
 const DOSSIER_PORTRAIT_FLAG = "dossierPortrait";
+const DOSSIER_RULER_HEIGHT_FLAG = "dossierRulerHeight";
 const INVENTORY_MENU_ICON_PATHS = {
   carried: "M4 8h16v12H4zM8 8V5h8v3",
   chevron: "m9 18 6-6-6-6",
@@ -153,6 +154,36 @@ function getSkillView(skill, actor) {
 
 function plainText(value) {
   return String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function roleLifepathEntries(value) {
+  const lines = String(value ?? "")
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<\/(?:p|li|div|h[1-6])\s*>/gi, "\n")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .split(/\r?\n/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  const entries = [];
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const separator = line.search(/[?:](?=\s|$)/);
+    if (separator >= 0) {
+      const question = line.slice(0, separator + 1).trim();
+      const inlineAnswer = line.slice(separator + 1).trim();
+      entries.push({
+        question,
+        answer: inlineAnswer || lines[index + 1] || "",
+      });
+      if (!inlineAnswer && lines[index + 1]) index += 1;
+    } else {
+      entries.push({ question: "", answer: line });
+    }
+  }
+
+  return entries.filter(({ question, answer }) => question || answer);
 }
 
 function escapeHtml(value) {
@@ -305,15 +336,29 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
     const lifepathTraceHeaderMap = lifepathTraceHeaders && typeof lifepathTraceHeaders === "object"
       ? lifepathTraceHeaders
       : {};
-    const lifePathFields = LIFEPATH_FIELDS.map(({ id, label, group }) => ({
-      id,
-      group,
-      label: game.i18n.localize(label),
-      value: plainText(actor.system.lifepath?.[id]),
-      header: typeof lifepathTraceHeaderMap[id] === "string" && lifepathTraceHeaderMap[id].trim()
-        ? lifepathTraceHeaderMap[id]
-        : group.toUpperCase(),
-    }));
+    const lifePathFields = LIFEPATH_FIELDS.map(({ id, label, group }) => {
+      const rawValue = actor.system.lifepath?.[id];
+      return {
+        id,
+        group,
+        label: game.i18n.localize(label),
+        value: plainText(rawValue),
+        roleEntries: id === "roleLifepath" ? roleLifepathEntries(rawValue) : [],
+        header: typeof lifepathTraceHeaderMap[id] === "string" && lifepathTraceHeaderMap[id].trim()
+          ? lifepathTraceHeaderMap[id]
+          : `NIGHT CITY // ${group.toUpperCase()}`,
+      };
+    });
+    const storedRulerHeight = Number(actor.getFlag(game.system.id, DOSSIER_RULER_HEIGHT_FLAG));
+    const dossierRulerHeight = Number.isInteger(storedRulerHeight)
+      && storedRulerHeight >= 100
+      && storedRulerHeight <= 260
+      ? storedRulerHeight
+      : 200;
+    const dossierRulerTicks = Array.from(
+      { length: 7 },
+      (_, index) => dossierRulerHeight - index * 10
+    );
     const availableLifePathIds = new Set(lifePathFields.map(({ id }) => id));
     const lifePathLabels = new Map(lifePathFields.map(({ id, label }) => [id, label]));
     const pinnedLifepath = Array.isArray(actor.getFlag(game.system.id, "pinnedLifepath"))
@@ -460,6 +505,8 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       customNetworkBlocks,
       dossierPortrait: actor.getFlag(game.system.id, DOSSIER_PORTRAIT_FLAG) || actor.img,
       dossierPortraitIsCustom: Boolean(actor.getFlag(game.system.id, DOSSIER_PORTRAIT_FLAG)),
+      dossierRulerHeight,
+      dossierRulerTicks,
       pinnedLifepath,
       pinnedLifepathSlots,
       luckValue,
@@ -475,17 +522,21 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
   async _onRender(context, options) {
     await super._onRender(context, options);
     this.element.classList.toggle("cpr-nd-dossier-active", this.tabGroups.primary === "dossier");
-    for (const image of this.element.querySelectorAll(".cpr-nd-network-poster img")) {
-      const applyPosterRatio = () => {
-        if (!image.naturalWidth || !image.naturalHeight) return;
-        const ratio = Math.min(2.4, Math.max(0.8, image.naturalWidth / image.naturalHeight));
-        image.closest(".cpr-nd-network-poster").style.aspectRatio = String(ratio);
-      };
-      if (image.complete) applyPosterRatio();
-      else image.addEventListener("load", applyPosterRatio, { once: true });
-    }
     const surface = this.element.querySelector(".cpr-nd-surface");
     if (!surface) throw new Error("Unable to initialize the CPR ND controls.");
+    const rulerHeightInput = surface.querySelector("[data-cpr-nd-ruler-height]");
+    rulerHeightInput?.addEventListener("change", () => {
+      if (!this.isEditable || !(rulerHeightInput instanceof HTMLInputElement)) return;
+      if (!rulerHeightInput.checkValidity()) {
+        rulerHeightInput.reportValidity();
+        return;
+      }
+      void this.document.setFlag(
+        game.system.id,
+        DOSSIER_RULER_HEIGHT_FLAG,
+        rulerHeightInput.valueAsNumber
+      ).catch((error) => this.#reportError("Could not update the character height ruler.", error));
+    });
     if (this._ndSkillsUiState) {
       this.element.classList.toggle("cpr-nd-skills-open", this._ndSkillsUiState.isOpen);
       const skills = surface.querySelector(".cpr-nd-skill-groups");
@@ -1393,7 +1444,7 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       const currentHeader = traceType === "lifepath"
         ? (
           this.document.getFlag(game.system.id, LIFEPATH_TRACE_HEADERS_FLAG)?.[lifepathId]
-          ?? lifepathField.group.toUpperCase()
+          ?? `NIGHT CITY // ${lifepathField.group.toUpperCase()}`
         )
         : block.header ?? "CUSTOM // TRACE";
       const header = await this.#promptTraceValue({
@@ -1510,6 +1561,30 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
 
     if (action?.startsWith("trace-")) {
       await this.#handleTraceContextAction(target, action);
+      return;
+    }
+    if (action === "edit-lifepath-field") {
+      if (!this.isEditable) return;
+      const lifepathId = target.dataset.lifepathId;
+      const field = LIFEPATH_FIELDS.find(({ id }) => id === lifepathId);
+      if (!field) throw new Error(`Unknown Lifepath field ${lifepathId}.`);
+      const text = await this.#promptTraceValue({
+        titleKey: "CPR.characterSheetND.dossier.traceChangeText",
+        labelKey: "CPR.characterSheetND.dossier.traceTextLabel",
+        value: plainText(this.document.system.lifepath?.[lifepathId]),
+        multiline: true,
+      });
+      if (text !== null) {
+        await this.document.update({ [`system.lifepath.${lifepathId}`]: text });
+      }
+      return;
+    }
+    if (action === "change-lifepath-poster") {
+      this.#pickLifepathPoster(target.dataset.lifepathId);
+      return;
+    }
+    if (action === "change-network-block-poster") {
+      this.#pickCustomTracePoster(target.dataset.networkBlockId);
       return;
     }
     if (action === "inventory-filter") {
