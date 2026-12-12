@@ -44,6 +44,52 @@ const SKILL_CATEGORY_LABELS = {
   socialSkills: "CPR.characterSheetND.skillCategory.socialSkills",
   techniqueSkills: "CPR.characterSheetND.skillCategory.techniqueSkills",
 };
+const LEGACY_SKILL_COLUMN_ORDER = [
+  ["awarenessSkills", "rangedweaponSkills"],
+  ["controlSkills", "socialSkills"],
+  ["bodySkills", "fightingSkills", "performanceSkills"],
+  ["educationSkills"],
+  ["techniqueSkills"],
+];
+const TEST_SKILL_GROUPS = [
+  {
+    id: "awareness",
+    label: "CPR.characterSheetND.skillDomain.awareness",
+    categories: ["awarenessSkills"],
+  },
+  {
+    id: "movement",
+    label: "CPR.characterSheetND.skillDomain.movement",
+    categories: ["bodySkills", "controlSkills"],
+  },
+  {
+    id: "combat",
+    label: "CPR.characterSheetND.skillDomain.combat",
+    categories: ["fightingSkills", "rangedweaponSkills"],
+  },
+  {
+    id: "social",
+    label: "CPR.characterSheetND.skillDomain.social",
+    categories: ["socialSkills", "performanceSkills"],
+  },
+  {
+    id: "knowledge",
+    label: "CPR.characterSheetND.skillDomain.knowledge",
+    categories: ["educationSkills"],
+  },
+  {
+    id: "technical",
+    label: "CPR.characterSheetND.skillDomain.technical",
+    categories: ["techniqueSkills"],
+  },
+];
+const TEST_SKILL_COLUMN_ORDER = [
+  ["awareness", "combat"],
+  ["movement"],
+  ["social"],
+  ["knowledge"],
+  ["technical"],
+];
 const INVENTORY_CATEGORY_LABELS = {
   weapon: "CPR.characterSheetND.inventory.category.weapon",
   ammo: "CPR.characterSheetND.inventory.category.ammo",
@@ -143,6 +189,9 @@ function getSkillView(skill, actor) {
     id: skill.id,
     document: skill,
     rank,
+    categoryLabel: game.i18n.localize(
+      SKILL_CATEGORY_LABELS[skill.system.category] ?? skill.system.category
+    ),
     statAbbr: STAT_LABELS[stat] ?? stat.toUpperCase(),
     statValue,
     total,
@@ -260,18 +309,26 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
         max: actor.system.stats[key].max ?? actor.system.stats[key].value,
       }));
     const skills = Array.from(actor.itemTypes.skill ?? []);
-    const skillGroups = Object.entries(CPR.skillCategories).map(([category]) => ({
-      category,
-      label: game.i18n.localize(SKILL_CATEGORY_LABELS[category] ?? category),
-      skills: skills.filter((skill) => skill.system.category === category),
-    })).filter((group) => group.skills.length);
-    const skillColumnOrder = [
-      ["awarenessSkills", "rangedweaponSkills"],
-      ["controlSkills", "socialSkills"],
-      ["bodySkills", "fightingSkills", "performanceSkills"],
-      ["educationSkills"],
-      ["techniqueSkills"],
-    ];
+    const skillLayout = game.settings.get(game.system.id, "ndSkillLayout");
+    if (skillLayout !== "legacy" && skillLayout !== "test") {
+      throw new Error(`Unknown ND skill layout: ${skillLayout}`);
+    }
+    const skillGroups = skillLayout === "test"
+      ? TEST_SKILL_GROUPS.map(({ id, label, categories }) => ({
+        category: id,
+        label: game.i18n.localize(label),
+        skills: skills
+          .filter((skill) => categories.includes(skill.system.category))
+          .sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" })),
+      })).filter((group) => group.skills.length)
+      : Object.entries(CPR.skillCategories).map(([category]) => ({
+        category,
+        label: game.i18n.localize(SKILL_CATEGORY_LABELS[category] ?? category),
+        skills: skills.filter((skill) => skill.system.category === category),
+      })).filter((group) => group.skills.length);
+    const skillColumnOrder = skillLayout === "test"
+      ? TEST_SKILL_COLUMN_ORDER
+      : LEGACY_SKILL_COLUMN_ORDER;
     const skillColumns = skillColumnOrder.map((categories) =>
       categories.map((category) => skillGroups.find((group) => group.category === category)).filter(Boolean)
     );
@@ -466,6 +523,7 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       isNDSheet: true,
       actor,
       isEditable: this.isEditable,
+      skillLayout,
       handCount,
       usedHands,
       handSlots: Array.from({ length: handCount }, (_, index) => index < usedHands),

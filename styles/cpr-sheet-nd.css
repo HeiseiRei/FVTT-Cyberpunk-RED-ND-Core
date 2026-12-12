@@ -1561,6 +1561,11 @@
   transition: transform 260ms ease;
 }
 
+.cpr-nd-skills-drawer[data-skill-layout="test"] {
+  height: min(94%, 820px);
+  padding: 9px 10px 0;
+}
+
 .cpr-nd-wounds-drawer {
   position: absolute;
   z-index: 5;
@@ -1700,6 +1705,57 @@
   color: var(--cpr-nd-cyan);
   font: 700 0.8rem "CPR ND Oswald", sans-serif;
   text-transform: uppercase;
+}
+
+.cpr-nd-skill-group h3 small {
+  display: none;
+  color: var(--cpr-nd-muted);
+  font: 0.62rem "CPR ND Mono", monospace;
+}
+
+.cpr-nd-skills-drawer[data-skill-layout="test"] .cpr-nd-drawer-head {
+  padding-bottom: 6px;
+}
+
+.cpr-nd-skills-drawer[data-skill-layout="test"] .cpr-nd-skill-groups {
+  gap: 7px;
+  overflow: hidden;
+}
+
+.cpr-nd-skills-drawer[data-skill-layout="test"] .cpr-nd-skill-column {
+  gap: 7px;
+}
+
+.cpr-nd-skills-drawer[data-skill-layout="test"] .cpr-nd-skill-group {
+  padding: 6px;
+}
+
+.cpr-nd-skills-drawer[data-skill-layout="test"] .cpr-nd-skill-group h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  padding-bottom: 3px;
+  font-size: 0.72rem;
+}
+
+.cpr-nd-skills-drawer[data-skill-layout="test"] .cpr-nd-skill-group h3 small {
+  display: block;
+}
+
+.cpr-nd-skills-drawer[data-skill-layout="test"] .cpr-nd-skill-row {
+  gap: 2px;
+  padding: 1px 0;
+}
+
+.cpr-nd-skills-drawer[data-skill-layout="test"] .cpr-nd-skill-roll {
+  gap: 4px;
+  padding: 1px;
+  font-size: 0.72rem;
+}
+
+.cpr-nd-skills-drawer[data-skill-layout="test"] .cpr-nd-pin {
+  padding: 2px 3px;
 }
 
 .cpr-nd-skill-row {

@@ -252,6 +252,27 @@ const registerSystemSettings = () => {
     },
   });
 
+  game.settings.register(game.system.id, "ndSkillLayout", {
+    name: "CPR.settings.ndSkillLayout.name",
+    hint: "CPR.settings.ndSkillLayout.hint",
+    scope: "client",
+    config: true,
+    type: String,
+    choices: {
+      legacy: "CPR.settings.ndSkillLayout.legacy",
+      test: "CPR.settings.ndSkillLayout.test",
+    },
+    default: "legacy",
+    onChange: () => {
+      for (const app of Object.values(ui.windows ?? {})) {
+        if (!app.element?.classList.contains("cpr-sheet-nd")) continue;
+        void app.render({ force: true }).catch((error) => {
+          console.error("CPR ND | Could not refresh the skill layout.", error);
+        });
+      }
+    },
+  });
+
   // Display AE icons on Token
   game.settings.register(game.system.id, "displayStatusAsActiveEffects", {
     name: "CPR.settings.displayStatusAsActiveEffects.name",

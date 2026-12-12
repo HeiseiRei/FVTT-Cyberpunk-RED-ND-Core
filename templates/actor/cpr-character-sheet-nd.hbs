@@ -496,7 +496,7 @@
   </section>
 
   <button class="cpr-nd-drawer-trigger" type="button" data-cpr-nd-action="toggle-skills">[ /// SLIDE_OPEN: NEURAL_DATABASE // SKILLS ]</button>
-  <section class="cpr-nd-skills-drawer" aria-label="Neural database skills">
+  <section class="cpr-nd-skills-drawer" data-skill-layout="{{skillLayout}}" aria-label="Neural database skills">
     <div class="cpr-nd-drawer-head">
       <div><small>ENCRYPTED CACHE // {{actor.itemTypes.skill.length}} NODES</small><h2>NEURAL DATABASE <span>/// SKILLS</span></h2></div>
       <div class="cpr-nd-skills-filter" role="group" aria-label="{{localize "CPR.characterSheetND.skillsFilter.label"}}">
@@ -510,11 +510,11 @@
         <div class="cpr-nd-skill-column">
           {{#each column as |group|}}
             <section class="cpr-nd-skill-group" data-cpr-nd-skill-group data-category="{{group.category}}">
-              <h3>{{group.label}}</h3>
+              <h3>{{group.label}}<small>{{group.skills.length}}</small></h3>
               <div class="cpr-nd-skill-list">
                 {{#each group.skills as |skill|}}
                   <article class="cpr-nd-skill-row {{#if (eq skill.rank 0)}}is-untrained{{/if}}" data-cpr-nd-skill-row data-item-id="{{skill.id}}" data-rank="{{skill.rank}}">
-                    <button type="button" class="cpr-nd-skill-roll" data-cpr-nd-action="roll-skill" data-item-id="{{skill.id}}">
+                    <button type="button" class="cpr-nd-skill-roll" data-cpr-nd-action="roll-skill" data-item-id="{{skill.id}}" title="{{localize (cprGetLocalizedlNameKey skill.document)}} — {{skill.categoryLabel}}">
                       <span class="cpr-nd-skill-label">{{localize (cprGetLocalizedlNameKey skill.document)}}</span>
                       <span class="cpr-nd-skill-meta"><small>{{skill.statAbbr}}</small><b>{{skill.rank}}</b></span>
                     </button>
