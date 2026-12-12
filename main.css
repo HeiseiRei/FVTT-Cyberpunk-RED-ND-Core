@@ -1030,7 +1030,7 @@
 .chat-form button {
   border-color: var(--cpr-chat-border);
   background: var(--cpr-chat-panel-bg);
-  color: var(--cpr-chat-text-primary);
+  color: var(--cpr-chat-panel-text);
 }
 .chat-form button:hover:not(:disabled) {
   border-color: var(--cpr-chat-accent);
@@ -4704,10 +4704,11 @@ code {
   --cpr-chat-text-primary: var(--cpr-color-near-black);
   --cpr-chat-text-secondary: var(--cpr-color-dark-grey);
   --cpr-chat-text-muted: var(--cpr-color-medium-grey);
+  --cpr-chat-panel-text: var(--cpr-chat-text-primary);
   --cpr-chat-border: var(--cpr-color-light-grey);
   --cpr-chat-accent: var(--cpr-color-red);
-  --cpr-chat-accent-alt: var(--cpr-color-pink);
-  --cpr-chat-success: #609040;
+  --cpr-chat-accent-alt: #9b3240;
+  --cpr-chat-success: #3d6b2c;
   --cpr-chat-failure: var(--cpr-color-red);
   --cpr-chat-action-bg: var(--cpr-color-red);
   --cpr-chat-action-hover: #8c0202;
@@ -4798,6 +4799,9 @@ code {
   --cpr-icon-actor-image-overlay: var(--cpr-color-white);
   --cpr-icon-actor-image-overlay-border: var(--cpr-color-red);
 }
+:root[data-cpr-chat-theme="white"] {
+  --cpr-chat-panel-text: #ffffff;
+}
 :where(
   .theme-dark:is(.application, .window-app):has(.actor-sheet, .item-sheet, .mook-sheet, .mook-sheet-limited, .container-sheet, .demon-sheet, .blackice-sheet, .dialog-sheet, .active-effects-sheet),
   :is(.application, .window-app).theme-dark.actor-sheet,
@@ -4872,13 +4876,13 @@ code {
   --cpr-chat-bg: #0d0b0c;
   --cpr-chat-header-bg: #171717;
   --cpr-chat-panel-bg: #222222;
-  --cpr-chat-panel-inner-bg: #3b3b3b;
+  --cpr-chat-panel-inner-bg: #121216;
   --cpr-chat-text-primary: #eaeaea;
   --cpr-chat-text-secondary: #c8c8c8;
   --cpr-chat-text-muted: #999999;
   --cpr-chat-border: #999999;
   --cpr-chat-accent: #ff003c;
-  --cpr-chat-accent-alt: #3b3b3b;
+  --cpr-chat-accent-alt: #ff6680;
   --cpr-chat-success: #00ff66;
   --cpr-chat-failure: #ff3c57;
   --cpr-chat-action-bg: #3b3b3b;
@@ -4935,11 +4939,12 @@ code {
   --cpr-chat-panel-inner-bg: #ffffff;
   --cpr-chat-text-primary: #171717;
   --cpr-chat-text-secondary: #454545;
-  --cpr-chat-text-muted: #777777;
+  --cpr-chat-text-muted: #655d5a;
+  --cpr-chat-panel-text: #ffffff;
   --cpr-chat-border: #c8c1be;
   --cpr-chat-accent: #b90202;
-  --cpr-chat-accent-alt: #e5d8d5;
-  --cpr-chat-success: #387a46;
+  --cpr-chat-accent-alt: #815b56;
+  --cpr-chat-success: #2f6b3b;
   --cpr-chat-failure: #b90202;
   --cpr-chat-action-bg: #b90202;
   --cpr-chat-action-hover: #8c0202;

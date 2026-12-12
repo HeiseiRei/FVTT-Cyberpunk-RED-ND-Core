@@ -165,7 +165,7 @@
 
 .cpr-sheet-nd-2077 .cpr-nd-favorite-list .cpr-nd-quick-skill-card.is-high {
   border-color: var(--cpr-nd-cyan);
-  box-shadow: inset 2px 0 var(--cpr-nd-cyan), 0 0 8px rgb(0 240 255 / 22%);
+  box-shadow: inset 1px 0 var(--cpr-nd-cyan), 0 0 8px rgb(0 240 255 / 22%);
 }
 
 .cpr-sheet-nd-2077 .cpr-nd-favorite-list .cpr-nd-quick-skill-card.is-zero {
@@ -942,7 +942,7 @@
 .cpr-nd-dialog .dialog-footer .cpr-dialog-button[name="cancel"] {
   background: var(--cpr-chat-panel-bg) !important;
   border-color: var(--cpr-combat-border);
-  color: var(--cpr-combat-muted);
+  color: var(--cpr-chat-panel-text) !important;
 }
 
 .cpr-nd-dialog .dialog-footer .cpr-dialog-button[name="confirm"] {
@@ -966,7 +966,7 @@
 .cpr-nd-dialog .dialog-buttons button[data-button="cancel"] {
   background: var(--cpr-chat-panel-bg) !important;
   border-color: var(--cpr-combat-border);
-  color: var(--cpr-combat-muted);
+  color: var(--cpr-chat-panel-text) !important;
 }
 
 .cpr-nd-dialog .dialog-buttons button:not([data-button="cancel"]) {

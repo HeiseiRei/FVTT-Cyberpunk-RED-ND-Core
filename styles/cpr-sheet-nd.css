@@ -241,7 +241,7 @@
   grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.15fr) minmax(0, 0.9fr);
   gap: 10px;
   min-height: 0;
-  padding: 10px 12px 44px;
+  padding: 10px 12px;
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-color: var(--cpr-nd-yellow) var(--cpr-nd-black);
@@ -1522,17 +1522,21 @@
 }
 
 .cpr-nd-drawer-trigger {
-  position: absolute;
+  position: relative;
   z-index: 4;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  display: flex;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
   min-height: 34px;
+  margin: 0;
+  padding: 0 12px;
   border: 0;
   border-top: 1px solid var(--cpr-nd-cyan);
   border-radius: 0;
   color: var(--cpr-nd-cyan);
   background: repeating-linear-gradient(135deg, rgb(0 240 255 / 8%) 0 1px, transparent 1px 9px), rgb(0 240 255 / 5%);
+  box-shadow: 0 -4px 16px rgb(0 240 255 / 8%);
   font: 700 0.75rem "CPR ND Mono", monospace;
   letter-spacing: 0.08em;
 }
@@ -1550,7 +1554,7 @@
   flex-direction: column;
   height: min(72%, 620px);
   padding: 14px 14px 0;
-  border-top: 3px solid var(--cpr-nd-cyan);
+  border-top: 1px solid var(--cpr-nd-cyan);
   background: rgb(10 10 13 / 97%);
   box-shadow: 0 -12px 38px rgb(0 240 255 / 12%);
   transform: translateY(105%);
@@ -1686,7 +1690,7 @@
   padding: 9px;
   border: 1px solid rgb(0 240 255 / 28%);
   background: linear-gradient(145deg, rgb(24 29 38 / 96%), rgb(15 17 23 / 94%));
-  box-shadow: inset 2px 0 rgb(0 240 255 / 22%), 0 4px 12px rgb(0 0 0 / 24%);
+  box-shadow: inset 1px 0 rgb(0 240 255 / 22%), 0 4px 12px rgb(0 0 0 / 24%);
 }
 
 .cpr-nd-skill-group h3 {
@@ -1866,7 +1870,7 @@
   min-height: 0;
   padding: 14px;
   gap: 12px;
-  border-left: 3px solid var(--cpr-nd-cyan);
+  border-left: 1px solid var(--cpr-nd-cyan);
   background:
     radial-gradient(ellipse at 48% 32%, rgb(0 240 255 / 3%), transparent 48%),
     linear-gradient(135deg, rgb(var(--cpr-nd-yellow-rgb) / 3%) 0 1px, transparent 1px 12px),
@@ -2313,7 +2317,7 @@
 .cpr-nd-inventory-row .gear-item-description {
   grid-column: 1 / -1;
   padding: 7px 9px;
-  border-left: 2px solid var(--cpr-nd-cyan);
+  border-left: 1px solid var(--cpr-nd-cyan);
   color: var(--cpr-nd-muted);
   background: #111117;
   font-size: 0.62rem;
@@ -2573,7 +2577,7 @@
 }
 
 .cpr-nd-weapon-replacement-option.is-selected::before {
-  border: 4px solid var(--cpr-nd-cyan);
+  border: 1px solid var(--cpr-nd-cyan);
   background: var(--cpr-nd-black);
   box-shadow: 0 0 5px var(--cpr-nd-cyan);
 }
@@ -2728,10 +2732,6 @@
   background:
     radial-gradient(ellipse at 82% 0, rgb(255 60 87 / 30%), transparent 58%),
     linear-gradient(180deg, #100b10, #080d13 72%);
-}
-
-.cpr-nd-dossier-active .cpr-nd-drawer-trigger {
-  display: none;
 }
 
 .cpr-nd-dossier-header {
@@ -3417,25 +3417,25 @@
 .cpr-nd-subject-corner.top-left {
   top: 0;
   left: 0;
-  border-width: 2px 0 0 2px;
+  border-width: 1px 0 0 1px;
 }
 
 .cpr-nd-subject-corner.top-right {
   top: 0;
   right: 0;
-  border-width: 2px 2px 0 0;
+  border-width: 1px 1px 0 0;
 }
 
 .cpr-nd-subject-corner.bottom-left {
   bottom: 0;
   left: 0;
-  border-width: 0 0 2px 2px;
+  border-width: 0 0 1px 1px;
 }
 
 .cpr-nd-subject-corner.bottom-right {
   right: 0;
   bottom: 0;
-  border-width: 0 2px 2px 0;
+  border-width: 0 1px 1px 0;
 }
 
 .cpr-nd-subject-ruler {
