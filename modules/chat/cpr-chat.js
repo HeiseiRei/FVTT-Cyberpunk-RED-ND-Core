@@ -4,6 +4,19 @@ import SystemUtils from "../utils/cpr-systemUtils.js";
 import CPRDialog from "../dialog/cpr-dialog-application.js";
 import CPRTargeting from "../combat/cpr-targeting.js";
 import CPRAutoDamage from "../combat/cpr-auto-damage.js";
+import { applyDamageToActor, damageTargetFor, resolveDamageTarget } from "../combat/damage-target.js";
+
+function readDamageTarget(getEventDatum) {
+  return {
+    actorId: getEventDatum("data-actor-id"),
+    tokenId: getEventDatum("data-token-id"),
+    sceneId: getEventDatum("data-scene-id"),
+  };
+}
+
+function warnMissingDamageTarget() {
+  SystemUtils.DisplayMessage("warn", "CPR.chat.attackTargets.targetMissing");
+}
 
 /**
  * For the sake of aesthetics, we have a class for Chat cards. It wraps around
@@ -163,7 +176,10 @@ export default class CPRChat {
     const damageApplicationTemplate = `systems/${game.system.id}/templates/chat/cpr-damage-application-card.hbs`;
 
     return foundry.applications.handlebars
-      .renderTemplate(damageApplicationTemplate, damageData)
+      .renderTemplate(damageApplicationTemplate, {
+        ...damageData,
+        target: damageData.target ?? damageTargetFor(damageData.actor),
+      })
       .then((html) => {
         const chatOptions = this.ChatDataSetup(html);
 
@@ -401,8 +417,11 @@ export default class CPRChat {
         }
 
         case "reverseDamage": {
-          const actorId = getEventDatum("data-actor-id");
-          const tokenId = getEventDatum("data-token-id");
+          const resolved = resolveDamageTarget(readDamageTarget(getEventDatum));
+          if (!resolved) {
+            warnMissingDamageTarget();
+            break;
+          }
           const hpReduction = parseInt(
             getEventDatum("data-hp-reduction"),
             10
@@ -416,10 +435,7 @@ export default class CPRChat {
             getEventDatum("data-shield-ablation"),
             10
           );
-          const actor = Object.keys(game.actors.tokens).includes(tokenId)
-            ? game.actors.tokens[tokenId]
-            : game.actors.find((a) => a.id === actorId);
-          actor._reverseDamage(hpReduction, location, ablation, shieldAblation);
+          await resolved.actor._reverseDamage(hpReduction, location, ablation, shieldAblation);
           break;
         }
         default: {
@@ -482,21 +498,18 @@ export default class CPRChat {
   static async rollEvasion(event, clickable) {
     const getEventDatum = (datum) =>
       SystemUtils.GetEventDatum(event, datum, clickable);
-    const actorId = getEventDatum("data-actor-id");
-    const tokenId = getEventDatum("data-token-id");
     const attackTotal = Number.parseInt(getEventDatum("data-attack-total"), 10);
     const attackerName = getEventDatum("data-attacker-name") ?? "";
 
-    const actor = Object.keys(game.actors.tokens).includes(tokenId)
-      ? game.actors.tokens[tokenId]
-      : game.actors.find((a) => a.id === actorId);
-    if (!actor) {
+    const resolved = resolveDamageTarget(readDamageTarget(getEventDatum));
+    if (!resolved) {
       SystemUtils.DisplayMessage(
         "warn",
         SystemUtils.Localize("CPR.chat.attackTargets.targetMissing")
       );
       return;
     }
+    const { actor, target } = resolved;
     if (!actor.isOwner) {
       SystemUtils.DisplayMessage(
         "warn",
@@ -516,6 +529,10 @@ export default class CPRChat {
     if (!keepRolling) return;
     if (skill) cprRoll = await skill.confirmRoll(cprRoll);
     await cprRoll.roll();
+    if (!resolveDamageTarget(target)) {
+      warnMissingDamageTarget();
+      return;
+    }
 
     // "Consume" LUCK if used
     if (Number.isInteger(cprRoll.luck) && cprRoll.luck > 0) {
@@ -530,7 +547,7 @@ export default class CPRChat {
       attackTotal,
       attackerName
     );
-    cprRoll.entityData = { actor: actor.id, token: tokenId || null };
+    cprRoll.entityData = { actor: actor.id, token: target.tokenId ?? null };
     if (skill) cprRoll.entityData.item = skill.id;
     await this.RenderRollCard(cprRoll);
 
@@ -541,9 +558,7 @@ export default class CPRChat {
     try {
       await CPRAutoDamage.rollAndApply(attack, [
         {
-          actorId,
-          tokenId,
-          sceneId: getEventDatum("data-scene-id") ?? "",
+          ...target,
           // Autofire damage scales with how far the attack beat the Evasion roll.
           margin: Math.max(1, attackTotal - Number(cprRoll.resultTotal)),
         },
@@ -564,7 +579,7 @@ export default class CPRChat {
     const actor = CPRAutoDamage.findActor({
       actorId: getEventDatum("data-attacker-actor-id"),
       tokenId,
-      sceneId: getEventDatum("data-attacker-scene-id"),
+      sceneId: tokenId ? getEventDatum("data-attacker-scene-id") : undefined,
     });
     const item = actor?.items.get(getEventDatum("data-attack-item-id"));
     if (!actor || !item) {
@@ -745,16 +760,29 @@ export default class CPRChat {
       showBrainDamageReduction,
     };
 
+    const applyDamage = (resolved) => applyDamageToActor(resolved, [
+      totalDamage,
+      bonusDamage,
+      location,
+      ablation,
+      ammoVariety,
+      ignoreArmorPercent,
+      ignoreBelowSP,
+      damageLethal,
+      dialogData,
+      damageContext,
+    ]);
+
     // check if the button is on a single token (aka local; the list at the bottom of the damage Roll Card)
     // If not local, it can apply to multiple tokens (disregarding the list at the bottom of the damage Roll Card)
     if (scope === "local") {
-      const actorId = getEventDatum("data-actor-id");
-      const tokenId = getEventDatum("data-token-id");
-      const actor = Object.keys(game.actors.tokens).includes(tokenId)
-        ? game.actors.tokens[tokenId]
-        : game.actors.find((a) => a.id === actorId);
+      const selected = resolveDamageTarget(readDamageTarget(getEventDatum));
+      if (!selected) {
+        warnMissingDamageTarget();
+        return;
+      }
 
-      dialogData.allowedActors.push(actor);
+      dialogData.allowedActors.push(selected.actor);
       // eslint-disable-next-line prefer-const
       if (!event.ctrlKey) {
         // Show "Damage Application" prompt.
@@ -766,18 +794,10 @@ export default class CPRChat {
       if (!dialogData) {
         return;
       }
-      actor._applyDamage(
-        totalDamage,
-        bonusDamage,
-        location,
-        ablation,
-        ammoVariety,
-        ignoreArmorPercent,
-        ignoreBelowSP,
-        damageLethal,
-        dialogData,
-        damageContext
-      );
+      // Re-resolve the exact target in case it was removed during the dialog.
+      const resolved = resolveDamageTarget(selected.target);
+      if (resolved) return applyDamage(resolved);
+      warnMissingDamageTarget();
     } else {
       const tokens = SystemUtils.getUserTargetedOrSelected("selected"); // get user selected tokens
       if (tokens.length === 0) {
@@ -788,17 +808,18 @@ export default class CPRChat {
         return;
       }
       const allowedTypes = ["character", "mook", "demon", "blackIce"];
-      const allowedActors = [];
+      const allowedTargets = [];
       const forbiddenActors = [];
       tokens.forEach((t) => {
         const { actor } = t;
-        if (allowedTypes.includes(actor.type)) {
-          allowedActors.push(actor);
-        } else {
+        if (allowedTypes.includes(actor?.type)) {
+          allowedTargets.push({ actor, target: damageTargetFor(actor, t.document) });
+        } else if (actor) {
           forbiddenActors.push(actor);
         }
       });
-      allowedActors.sort((a, b) => (a.name > b.name ? 1 : -1));
+      allowedTargets.sort((a, b) => (a.actor.name > b.actor.name ? 1 : -1));
+      const allowedActors = allowedTargets.map(({ actor }) => actor);
       forbiddenActors.sort((a, b) => (a.name > b.name ? 1 : -1));
 
       let count = 0;
@@ -817,18 +838,9 @@ export default class CPRChat {
           ).catch((err) => LOGGER.debug(err));
         }
         if (dialogData) {
-          allowedActors[count]._applyDamage(
-            totalDamage,
-            bonusDamage,
-            location,
-            ablation,
-            ammoVariety,
-            ignoreArmorPercent,
-            ignoreBelowSP,
-            damageLethal,
-            dialogData,
-            damageContext
-          );
+          const resolved = resolveDamageTarget(allowedTargets[count].target);
+          if (resolved) applyDamage(resolved);
+          else warnMissingDamageTarget();
         }
         count += 1;
       }

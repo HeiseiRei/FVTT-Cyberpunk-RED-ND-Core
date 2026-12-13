@@ -2,6 +2,7 @@ import * as CPRRolls from "../rolls/cpr-rolls.js";
 import CPRChat from "../chat/cpr-chat.js";
 import LOGGER from "../utils/cpr-logger.js";
 import SystemUtils from "../utils/cpr-systemUtils.js";
+import { applyDamageToActor, resolveDamageTarget } from "./damage-target.js";
 
 const DAMAGEABLE_ACTOR_TYPES = ["character", "mook", "demon", "blackIce"];
 // The values of CPRRolls.rollTypes for weapon attacks. They are spelled out so that
@@ -114,7 +115,7 @@ export default class CPRAutoDamage {
         token: tokenId ?? null,
         item: item.id,
         // The damage card lists these so damage can be re-applied by hand if needed.
-        tokens: group.map((target) => this.#findToken(target)).filter(Boolean),
+        tokens: group.map((target) => resolveDamageTarget(target)?.token?.object).filter(Boolean),
       };
       // eslint-disable-next-line no-await-in-loop
       await CPRChat.RenderRollCard(cprRoll);
@@ -148,16 +149,16 @@ export default class CPRAutoDamage {
    * @param {Object} damage - see rollAndApply
    */
   static async applyToTarget(target, damage) {
-    const actor = this.findActor(target);
-    if (!actor) {
+    const resolved = resolveDamageTarget(target);
+    if (!resolved) {
       SystemUtils.DisplayMessage(
         "warn",
         SystemUtils.Localize("CPR.chat.attackTargets.targetMissing")
       );
       return;
     }
-    if (actor.isOwner) {
-      await this.#applyLocally(target, damage);
+    if (resolved.actor.isOwner) {
+      await this.#applyLocally(resolved.target, damage);
       return;
     }
     if (!game.users.activeGM) {
@@ -167,7 +168,7 @@ export default class CPRAutoDamage {
       );
       return;
     }
-    game.socket.emit(this.socketName, { action: "applyDamage", target, damage });
+    game.socket.emit(this.socketName, { action: "applyDamage", target: resolved.target, damage });
   }
 
   /**
@@ -178,14 +179,14 @@ export default class CPRAutoDamage {
    * @param {Object} damage - see rollAndApply
    */
   static async #applyLocally(target, damage) {
-    const actor = this.findActor(target);
-    if (!actor || !DAMAGEABLE_ACTOR_TYPES.includes(actor.type)) return;
+    const resolved = resolveDamageTarget(target);
+    if (!resolved || !DAMAGEABLE_ACTOR_TYPES.includes(resolved.actor.type)) return;
+    const { actor } = resolved;
     const location = ["head", "brain"].includes(damage?.location)
       ? damage.location
       : "body";
     const hpBefore = Number(actor.system?.derivedStats?.hp?.value);
-    // eslint-disable-next-line no-underscore-dangle
-    await actor._applyDamage(
+    await applyDamageToActor(resolved, [
       Number(damage?.total) || 0,
       Number(damage?.bonus) || 0,
       location,
@@ -196,7 +197,7 @@ export default class CPRAutoDamage {
       damage?.lethal !== false,
       { ...DEFAULT_DAMAGE_OPTIONS },
       damage?.context ?? {}
-    );
+    ]);
 
     const hpAfter = Number(actor.system?.derivedStats?.hp?.value);
     if (damage?.critical && hpAfter < hpBefore) {
@@ -239,34 +240,12 @@ export default class CPRAutoDamage {
   }
 
   /**
-   * @param {Object} target - { tokenId, sceneId }
-   * @returns {TokenDocument|null}
-   */
-  static #findTokenDocument(target) {
-    if (!target?.tokenId) return null;
-    const scene = game.scenes.get(target.sceneId) ?? canvas?.scene;
-    return scene?.tokens?.get(target.tokenId) ?? null;
-  }
-
-  /**
-   * @param {Object} target - { tokenId, sceneId }
-   * @returns {Token|null} - the placeable, when its scene is the one being viewed
-   */
-  static #findToken(target) {
-    return this.#findTokenDocument(target)?.object ?? null;
-  }
-
-  /**
    * Resolve a target to its actor, preferring the token's own (possibly unlinked) actor.
    *
    * @param {Object} target - { actorId, tokenId, sceneId }
    * @returns {CPRActor|null}
    */
   static findActor(target) {
-    return (
-      this.#findTokenDocument(target)?.actor ??
-      game.actors.get(target?.actorId) ??
-      null
-    );
+    return resolveDamageTarget(target)?.actor ?? null;
   }
 }

@@ -1374,6 +1374,7 @@ export default class CPRActor extends Actor {
    * @param {boolean} damageLethal - if this damage can cause HP <= 0
    * @param {object} formData - contains booleans about whether to apply shields and other damage reducing effects
    * @param {object} damageContext - source weapon and ammunition metadata for extensions
+   * @param {object} [target] - resolved target identity for the damage application card
    */
   async _applyDamage(
     damage,
@@ -1385,7 +1386,8 @@ export default class CPRActor extends Actor {
     ignoreBelowSP,
     damageLethal,
     formData,
-    damageContext = {}
+    damageContext = {},
+    target
   ) {
     let rawDamageDealt = 0;
     let totalDamageDealt = 0;
@@ -1479,6 +1481,7 @@ export default class CPRActor extends Actor {
       const appliedDamage = await updateHitPoints(currentHp - takenDamage);
       CPRChat.RenderDamageApplicationCard({
         actor: this,
+        target,
         damage,
         bonusDamage,
         hpReduction: takenDamage,
@@ -1538,6 +1541,7 @@ export default class CPRActor extends Actor {
           // if ammo isn't explosive, resolve chat card with no damage to token;
           CPRChat.RenderDamageApplicationCard({
             actor: this,
+            target,
             damage,
             bonusDamage,
             hpReduction: 0,
@@ -1553,6 +1557,7 @@ export default class CPRActor extends Actor {
           // if ammo is explosive and shield is still standing, resolve chat card with no damage to token;
           CPRChat.RenderDamageApplicationCard({
             actor: this,
+            target,
             damage,
             bonusDamage,
             hpReduction: 0,
@@ -1577,6 +1582,7 @@ export default class CPRActor extends Actor {
       const appliedDamage = await updateHitPoints(currentHp - takenDamage);
       CPRChat.RenderDamageApplicationCard({
         actor: this,
+        target,
         damage,
         bonusDamage,
         hpReduction: takenDamage,
@@ -1630,6 +1636,7 @@ export default class CPRActor extends Actor {
     const cardDisplayAblation = armors.length > 0 ? ablation : 0;
     CPRChat.RenderDamageApplicationCard({
       actor: this,
+      target,
       damage,
       bonusDamage,
       hpReduction: takenDamage,

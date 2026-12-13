@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed damage and undo cards redirecting an action to the base actor when a referenced token or scene is gone.
+
 - Fixed actor Active Effects going through inventory handling when created or removed.
 
 - Fixed drag transfers deleting shared ammunition or installed items still referenced on the source actor.
