@@ -250,12 +250,12 @@
           <small>HUMANITY / MERCY</small>
           <div><input type="number" name="system.derivedStats.humanity.value" value="{{actor.system.derivedStats.humanity.value}}" data-dtype="Number" {{#unless isEditable}}disabled{{/unless}}><span>/ {{actor.system.derivedStats.humanity.max}}</span></div>
         </div>
-        <div class="cpr-nd-euro"><small>EUROBUCKS / WALLET</small><button type="button" class="cpr-nd-ledger-value" data-cpr-nd-action="open-ledger" data-ledger-property="wealth" aria-label="Open ledger">{{cprNumberFormat actor.system.wealth.value}} eb</button></div>
+        <div class="cpr-nd-euro"><button type="button" class="cpr-nd-ledger-value" data-cpr-nd-action="open-ledger" data-ledger-property="wealth" aria-label="Open ledger"><small>EUROBUCKS / WALLET</small><span>{{cprNumberFormat actor.system.wealth.value}} eb</span></button></div>
         <div class="cpr-nd-criticals">
-          <button type="button" class="cpr-nd-critical-roll cpr-nd-wound-label" data-cpr-nd-action="roll-critical-injury">
-            CRIT DMG / WOUNDS
+          <button type="button" class="cpr-nd-wound-record" data-cpr-nd-action="open-critical-wounds" aria-label="Open trauma record" title="Open trauma record">
+            <span class="cpr-nd-wound-label">CRIT DMG / WOUNDS</span>
+            <span class="cpr-nd-wound-count{{#if hasOpenCriticalInjuries}} has-open-wounds{{/if}}" data-cpr-nd-wound-count>{{criticalInjuries.length}} WOUNDS OPEN</span>
           </button>
-          <button type="button" class="cpr-nd-wound-count{{#if hasOpenCriticalInjuries}} has-open-wounds{{/if}}" data-cpr-nd-action="open-critical-wounds">{{criticalInjuries.length}} WOUNDS OPEN</button>
         </div>
         {{#if cyberpsychosisWarning}}<div class="cpr-nd-cyberpsycho">!! CYBERPSYCHOSIS WARNING !!</div>{{/if}}
       </section>
@@ -358,7 +358,7 @@
             {{#if ../isND2077}}
               <div class="cpr-nd-weapon-stat-row">
               <div class="cpr-nd-weapon-stat"><small>DAMAGE</small><button type="button" class="cpr-nd-damage cpr-nd-weapon-stat-value" data-cpr-nd-action="roll-damage" data-item-id="{{weapon.id}}">{{weapon.system.damage}}</button></div>
-              <div class="cpr-nd-weapon-stat cpr-nd-weapon-ammo-stat" {{#if weapon.system.hasAmmoLoaded}}title="{{weapon.system.loadedAmmo.name}}"{{/if}}><small>AMMO</small>{{#if weapon.system.isRanged}}<b class="cpr-nd-ammo-count cpr-nd-weapon-stat-value">{{weapon.system.magazine.value}} / {{weapon.system.magazine.max}}</b>{{else}}<b class="cpr-nd-weapon-stat-value">N/A</b>{{/if}}</div>
+              <div class="cpr-nd-weapon-stat cpr-nd-weapon-ammo-stat" {{#if weapon.system.hasAmmoLoaded}}title="{{weapon.system.loadedAmmo.name}}"{{/if}}><small>AMMO</small>{{#if weapon.system.isRanged}}<b class="cpr-nd-ammo-count cpr-nd-weapon-stat-value"><input type="number" class="cpr-nd-inline-value cpr-nd-ammo-inline-value" data-cpr-nd-current-value="ammo" data-item-id="{{weapon.id}}" min="0" max="{{weapon.system.magazine.max}}" step="1" required value="{{weapon.system.magazine.value}}" aria-label="{{localize "CPR.itemSheet.weapon.loadedAmmoQuantity"}}" {{#unless ../isEditable}}disabled{{/unless}}>/{{weapon.system.magazine.max}}</b>{{else}}<b class="cpr-nd-weapon-stat-value">N/A</b>{{/if}}</div>
               <div class="cpr-nd-weapon-stat"><small>ROF</small><b class="cpr-nd-weapon-stat-value">{{weapon.system.rof}}</b></div>
               </div>
               <div class="cpr-nd-weapon-actions cpr-nd-weapon-primary-actions cpr-nd-weapon-attack-row">
@@ -409,13 +409,13 @@
           <div class="cpr-nd-armor-grid{{#if armorDisplay.isDual}} is-dual{{/if}}">
             {{#if armorDisplay.head}}
               <button type="button" class="cpr-nd-armor-name{{#if armorDisplay.isDual}} is-dual{{/if}}" data-zone="head" data-cpr-nd-action="open-item" data-item-id="{{armorDisplay.head.id}}" title="{{armorDisplay.head.name}}">{{armorDisplay.head.name}}</button>
-              <div class="cpr-nd-armor-sp" data-zone="head"><span>HEAD</span><b>{{armorDisplay.head.headCurrent}} / {{armorDisplay.head.headMax}}</b></div>
+              <div class="cpr-nd-armor-sp" data-zone="head"><span>HEAD</span><b><input type="number" class="cpr-nd-inline-value" data-cpr-nd-current-value="armor" data-item-id="{{armorDisplay.head.id}}" data-location="head" min="0" max="{{armorDisplay.head.headMax}}" step="1" required value="{{armorDisplay.head.headCurrent}}" aria-label="{{localize "CPR.itemSheet.armor.headSp"}}" {{#unless isEditable}}disabled{{/unless}}> / {{armorDisplay.head.headMax}}</b></div>
               <button type="button" class="cpr-nd-armor-minus" data-zone="head" data-cpr-nd-action="ablate-armor" data-item-id="{{armorDisplay.head.id}}" data-location="head" aria-label="Reduce Head SP by 1" {{#unless isEditable}}disabled{{/unless}}>SP −1</button>
               {{#unless armorDisplay.isDual}}<button type="button" class="repair cpr-nd-armor-repair" data-zone="head" data-item-id="{{armorDisplay.head.id}}" aria-label="Repair {{armorDisplay.head.name}}" {{#unless isEditable}}disabled{{/unless}}>REPAIR</button>{{/unless}}
             {{/if}}
             {{#if armorDisplay.body}}
               {{#unless armorDisplay.isDual}}<button type="button" class="cpr-nd-armor-name" data-zone="body" data-cpr-nd-action="open-item" data-item-id="{{armorDisplay.body.id}}" title="{{armorDisplay.body.name}}">{{armorDisplay.body.name}}</button>{{/unless}}
-              <div class="cpr-nd-armor-sp" data-zone="body"><span>BODY</span><b>{{armorDisplay.body.bodyCurrent}} / {{armorDisplay.body.bodyMax}}</b></div>
+              <div class="cpr-nd-armor-sp" data-zone="body"><span>BODY</span><b><input type="number" class="cpr-nd-inline-value" data-cpr-nd-current-value="armor" data-item-id="{{armorDisplay.body.id}}" data-location="body" min="0" max="{{armorDisplay.body.bodyMax}}" step="1" required value="{{armorDisplay.body.bodyCurrent}}" aria-label="{{localize "CPR.itemSheet.armor.bodySp"}}" {{#unless isEditable}}disabled{{/unless}}> / {{armorDisplay.body.bodyMax}}</b></div>
               <button type="button" class="cpr-nd-armor-minus" data-zone="body" data-cpr-nd-action="ablate-armor" data-item-id="{{armorDisplay.body.id}}" data-location="body" aria-label="Reduce Body SP by 1" {{#unless isEditable}}disabled{{/unless}}>SP −1</button>
               {{#unless armorDisplay.isDual}}<button type="button" class="repair cpr-nd-armor-repair" data-zone="body" data-item-id="{{armorDisplay.body.id}}" aria-label="Repair {{armorDisplay.body.name}}" {{#unless isEditable}}disabled{{/unless}}>REPAIR</button>{{/unless}}
             {{/if}}
@@ -682,6 +682,7 @@
   <section class="cpr-nd-wounds-drawer" aria-label="Critical wounds">
     <div class="cpr-nd-drawer-head">
       <div><small>TRAUMA RECORD // {{criticalInjuries.length}} OPEN</small></div>
+      <button type="button" class="cpr-nd-critical-roll" data-cpr-nd-action="roll-critical-injury" aria-label="Roll critical injury" title="Roll critical injury">ROLL</button>
       <button type="button" data-cpr-nd-action="close-critical-wounds" aria-label="Close wounds"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="cpr-nd-wound-list">

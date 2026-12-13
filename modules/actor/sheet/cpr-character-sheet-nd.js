@@ -688,6 +688,25 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
     this.element.classList.toggle("cpr-nd-dossier-active", this.tabGroups.primary === "dossier");
     const surface = this.element.querySelector(".cpr-nd-surface");
     if (!surface) throw new Error("Unable to initialize the CPR ND controls.");
+    const setAmmoInputWidth = (input) => {
+      input.style.width = `${Math.max(1, input.value.length)}ch`;
+    };
+    surface.querySelectorAll('input[data-cpr-nd-current-value="ammo"]').forEach((input) => {
+      if (input instanceof HTMLInputElement) setAmmoInputWidth(input);
+    });
+    surface.addEventListener("input", (event) => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || input.dataset.cprNdCurrentValue !== "ammo") return;
+      setAmmoInputWidth(input);
+    });
+    surface.addEventListener("change", (event) => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || !input.matches("[data-cpr-nd-current-value]")) return;
+      void this.#saveCurrentEquipmentValue(input).catch((error) => {
+        input.value = input.defaultValue;
+        this.#reportError("Could not update the current armor or ammo value.", error);
+      });
+    });
     const rulerHeightInput = surface.querySelector("[data-cpr-nd-ruler-height]");
     rulerHeightInput?.addEventListener("change", () => {
       if (!this.isEditable || !(rulerHeightInput instanceof HTMLInputElement)) return;
@@ -717,6 +736,11 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
 
     surface.addEventListener("click", (event) => {
       const clickTarget = event.target instanceof Element ? event.target : null;
+      const currentValueInput = clickTarget?.closest("input[data-cpr-nd-current-value]");
+      if (currentValueInput instanceof HTMLInputElement) {
+        currentValueInput.select();
+        return;
+      }
       const traceMenu = surface.querySelector("[data-cpr-nd-network-context-menu]");
       if (traceMenu && !clickTarget?.closest("[data-cpr-nd-network-context-menu]")) {
         traceMenu.hidden = true;
@@ -772,6 +796,21 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
     });
 
     surface.addEventListener("keydown", (event) => {
+      const currentValueInput = event.target instanceof HTMLInputElement
+        && event.target.matches("[data-cpr-nd-current-value]")
+        ? event.target
+        : null;
+      if (currentValueInput && event.key === "Enter") {
+        event.preventDefault();
+        currentValueInput.blur();
+        return;
+      }
+      if (currentValueInput && event.key === "Escape") {
+        event.preventDefault();
+        currentValueInput.value = currentValueInput.defaultValue;
+        currentValueInput.blur();
+        return;
+      }
       if (event.key !== "Escape") return;
       let menuClosed = false;
       const traceMenu = surface.querySelector("[data-cpr-nd-network-context-menu]");
@@ -2107,6 +2146,67 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
     }
   }
 
+  async #saveCurrentEquipmentValue(input) {
+    if (!this.isEditable) return;
+    const item = this.document.items.get(input.dataset.itemId);
+    if (!item) throw new Error(`Equipment item ${input.dataset.itemId} is no longer on this character.`);
+    const value = input.valueAsNumber;
+    if (!Number.isInteger(value) || value < 0) {
+      input.reportValidity();
+      return;
+    }
+
+    if (input.dataset.cprNdCurrentValue === "ammo") {
+      if (item.type !== "weapon") throw new Error(`Item ${item.id} is not a weapon.`);
+      const max = Number(item.system.magazine?.max);
+      if (!Number.isInteger(max) || max < 0) {
+        throw new Error(`Weapon ${item.id} has an invalid magazine capacity.`);
+      }
+      input.max = String(max);
+      if (!input.checkValidity()) {
+        input.reportValidity();
+        return;
+      }
+      if (value !== Number(item.system.magazine.value)) {
+        await item.update({ "system.magazine.value": value });
+      }
+      return;
+    }
+
+    if (input.dataset.cprNdCurrentValue === "armor") {
+      const location = input.dataset.location;
+      if (!["head", "body"].includes(location) || item.type !== "armor") {
+        throw new Error(`Invalid armor location or item for ${item.id}.`);
+      }
+      const locationFlag = location === "head" ? "isHeadLocation" : "isBodyLocation";
+      if (!item.system[locationFlag]) {
+        throw new Error(`Armor ${item.id} does not protect the ${location}.`);
+      }
+      const max = await item.getArmorSP(location);
+      if (!Number.isInteger(max) || max < 0) {
+        throw new Error(`Armor ${item.id} has an invalid ${location} SP maximum.`);
+      }
+      input.max = String(max);
+      if (!input.checkValidity()) {
+        input.reportValidity();
+        return;
+      }
+      const current = await item.getArmorSP(location, true);
+      if (value === current) return;
+      await item.update({ [`system.${location}Location.ablation`]: max - value });
+
+      const armorTracker = location === "head" ? "currentArmorHead" : "currentArmorBody";
+      if (this.document.system.externalData?.[armorTracker]?.id === item.id) {
+        await this.document.update({
+          [`system.externalData.${armorTracker}.value`]: value,
+        });
+      }
+      return;
+    }
+
+    throw new Error(`Unknown current equipment value type: ${input.dataset.cprNdCurrentValue}.`);
+  }
+
   #positionCriticalWoundsDrawer() {
     const surface = this.element.querySelector(".cpr-nd-surface");
     const drawer = surface?.querySelector(".cpr-nd-wounds-drawer");
@@ -2150,11 +2250,12 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
     list.replaceWith(updatedList);
 
     const count = injuries.length;
-    const countButton = this.element.querySelector("[data-cpr-nd-action='open-critical-wounds']");
+    const recordButton = this.element.querySelector("[data-cpr-nd-action='open-critical-wounds']");
+    const countLabel = recordButton?.querySelector("[data-cpr-nd-wound-count]");
     const drawerLabel = drawer.querySelector(".cpr-nd-drawer-head small");
-    if (!countButton || !drawerLabel) throw new Error("Unable to refresh the critical wounds count.");
-    countButton.textContent = `${count} WOUNDS OPEN`;
-    countButton.classList.toggle("has-open-wounds", count > 0);
+    if (!recordButton || !countLabel || !drawerLabel) throw new Error("Unable to refresh the critical wounds count.");
+    countLabel.textContent = `${count} WOUNDS OPEN`;
+    countLabel.classList.toggle("has-open-wounds", count > 0);
     drawerLabel.textContent = `TRAUMA RECORD // ${count} OPEN`;
     this.#positionCriticalWoundsDrawer();
   }

@@ -163,20 +163,9 @@
   font-weight: 700;
 }
 
-.cpr-sheet-nd-2077 .cpr-nd-favorite-list .cpr-nd-quick-skill-card.is-high {
-  border-color: var(--cpr-nd-cyan);
-  box-shadow: inset 1px 0 var(--cpr-nd-cyan), 0 0 8px rgb(0 240 255 / 22%);
-}
-
-.cpr-sheet-nd-2077 .cpr-nd-favorite-list .cpr-nd-quick-skill-card.is-zero {
+.cpr-sheet-nd-2077 .cpr-nd-favorite-list .cpr-nd-quick-skill-card.is-zero > span,
+.cpr-sheet-nd-2077 .cpr-nd-favorite-list .cpr-nd-quick-skill-card.is-zero > b {
   opacity: 0.55;
-}
-
-.cpr-sheet-nd-2077 .cpr-nd-favorite-list .cpr-nd-quick-skill-card:hover:not(:disabled) {
-  border-color: var(--cpr-nd-cyan);
-  background: rgb(0 240 255 / 15%);
-  box-shadow: 0 0 8px rgb(0 240 255 / 40%);
-  filter: none;
 }
 
 .cpr-sheet-nd-2077 .cpr-nd-drawer-head .cpr-nd-skills-filter {
@@ -1570,15 +1559,23 @@
   background: #0b1218;
 }
 
-.cpr-sheet-nd-2077 .cpr-nd-quick-skill-card {
+.cpr-sheet-nd-2077 .cpr-nd-favorite-list .cpr-nd-quick-skill-card {
   width: 100%;
   min-width: 0;
   min-height: 34px;
   padding: 5px 7px 5px 10px;
   border: 0;
+  clip-path: none;
   color: var(--cpr-nd-ink);
   background: transparent !important;
   text-align: left;
+  transition: color 140ms ease;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-favorite-list .cpr-nd-quick-skill-card:hover:not(:disabled) {
+  border: 0;
+  background: transparent !important;
+  box-shadow: none;
 }
 
 .cpr-sheet-nd-2077 .cpr-nd-quick-skill-card > span {
@@ -1781,6 +1778,42 @@
   white-space: nowrap;
 }
 
+.cpr-sheet-nd-2077 .cpr-nd-inline-value {
+  width: 3ch;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  line-height: inherit;
+  text-align: right;
+  vertical-align: baseline;
+  cursor: text;
+  appearance: textfield;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-stat .cpr-nd-ammo-inline-value {
+  width: 1ch;
+  height: 1.1em;
+  font: 700 0.68rem/1.1 "CPR ND Mono", monospace;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-inline-value:hover:not(:disabled),
+.cpr-sheet-nd-2077 .cpr-nd-inline-value:focus-visible {
+  text-shadow: 0 0 2px rgb(50 215 255 / 28%);
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-inline-value::-webkit-inner-spin-button,
+.cpr-sheet-nd-2077 .cpr-nd-inline-value::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
 .cpr-sheet-nd-2077 .cpr-nd-weapon-stat > b {
   overflow: hidden;
   color: var(--cpr-nd-ink);
@@ -1926,12 +1959,20 @@
 }
 
 .cpr-sheet-nd-2077 .cpr-nd-armor-grid .cpr-nd-armor-name {
+  display: flex;
   min-width: 0;
   min-height: 0;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 3px 6px 3px 10px;
   border: 0;
+  color: var(--cpr-nd-ink);
   background: #0b1218;
-  font: 0.6rem/1.3 "CPR ND Mono", monospace;
+  font: 700 0.76rem/1.1 "CPR ND Oswald", sans-serif;
+  letter-spacing: 0.035em;
+  text-align: left;
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .cpr-sheet-nd-2077 .cpr-nd-armor-grid .cpr-nd-armor-name::before {
@@ -2208,4 +2249,79 @@
 
 .cpr-sheet-nd-2077 .cpr-nd-spine-panel .cpr-nd-luck > .cpr-nd-panel-label > span:first-child {
   color: var(--cpr-nd-yellow);
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals {
+  aspect-ratio: 1.81;
+  min-height: 170px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals > .cpr-nd-panel-label {
+  padding: 0 7px;
+  transform: translateY(8px);
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals > .cpr-nd-panel-label::after {
+  top: calc(100% + 19px);
+  right: 7px;
+  left: 7px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals-art .cpr-nd-vitals-portrait {
+  top: 12%;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals .cpr-nd-vital {
+  top: 28%;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals .cpr-nd-vital-hp {
+  left: 4.3%;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals .cpr-nd-vital-humanity {
+  right: 4%;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals .cpr-nd-vital > div {
+  gap: 24px;
+  margin-top: 18px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals .cpr-nd-vital-hp input {
+  margin-left: 14px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals > .cpr-nd-criticals {
+  bottom: 8%;
+  left: 3.3%;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals .cpr-nd-wound-record {
+  width: max-content;
+  max-width: 100%;
+  min-height: 0;
+  height: auto;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals .cpr-nd-wound-count {
+  margin-top: 20px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals > .cpr-nd-euro {
+  right: auto;
+  bottom: 8%;
+  left: 69.8%;
+  width: 27%;
+  text-align: left;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals .cpr-nd-euro .cpr-nd-ledger-value {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals .cpr-nd-euro .cpr-nd-ledger-value > span {
+  margin-top: 20px;
+  text-align: left;
 }

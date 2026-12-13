@@ -131,6 +131,7 @@
 .cpr-nd-name-wrap small,
 .cpr-nd-vital small,
 .cpr-nd-euro small,
+.cpr-nd-vitals > .cpr-nd-criticals .cpr-nd-wound-label,
 .cpr-nd-drawer-head small {
   display: block;
   color: var(--cpr-nd-muted);
@@ -554,32 +555,25 @@
   background: transparent !important;
 }
 
-.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-critical-roll {
-  display: block;
-  width: auto;
-  min-height: 0;
+.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-record {
+  display: inline-flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
   margin: 0;
   padding: 0;
   border: 0;
-  color: var(--cpr-nd-muted);
+  color: var(--cpr-nd-ink);
   background: transparent !important;
   font: inherit;
-  font-size: 0.55rem;
-  letter-spacing: 0.09em;
   text-align: left;
   cursor: pointer;
 }
 
-.cpr-sheet-nd .cpr-nd-vitals > .cpr-nd-criticals > :is(.cpr-nd-critical-roll, .cpr-nd-wound-count),
-.cpr-sheet-nd .cpr-nd-vitals > .cpr-nd-criticals > :is(.cpr-nd-critical-roll, .cpr-nd-wound-count):is(:hover, :focus, :focus-visible, :active, :disabled) {
-  background: transparent !important;
-  background-color: transparent !important;
-}
-
-.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-count {
+.cpr-nd-vitals > .cpr-nd-criticals .cpr-nd-wound-count {
   display: block;
-  width: auto;
-  min-height: 0;
+  min-width: 0;
   margin: 1px 0 0;
   padding: 0;
   border: 0;
@@ -587,45 +581,52 @@
   background: transparent !important;
   font: 700 0.8rem "CPR ND Mono", monospace;
   text-align: left;
+  white-space: nowrap;
+}
+
+.cpr-nd-vitals > .cpr-nd-criticals .cpr-nd-wound-count.has-open-wounds {
+  color: var(--cpr-nd-crimson);
+}
+
+.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-record:hover:not(:disabled),
+.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-record:focus-visible {
+  border: 0;
+  outline: 0;
+  background: transparent !important;
+  box-shadow: none;
+  filter: none;
+  text-shadow: 0 0 5px rgb(255 60 87 / 55%);
+}
+
+.cpr-sheet-nd .cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-record,
+.cpr-sheet-nd .cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-record:is(:hover, :focus, :focus-visible, :active, :disabled) {
+  background-color: transparent !important;
+}
+
+.cpr-nd-wounds-drawer .cpr-nd-drawer-head > .cpr-nd-critical-roll {
+  width: auto;
+  min-width: 38px;
+  min-height: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 2px 6px;
+  border: 1px solid rgb(255 60 87 / 45%);
+  color: var(--cpr-nd-crimson);
+  background-color: transparent !important;
+  font: 700 0.55rem "CPR ND Mono", monospace;
+  letter-spacing: 0.04em;
+  text-align: center;
   cursor: pointer;
 }
 
-.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-count.has-open-wounds {
-  color: var(--cpr-nd-crimson);
-}
-
-.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-critical-roll:hover:not(:disabled),
-.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-critical-roll:focus-visible {
+.cpr-nd-wounds-drawer .cpr-nd-drawer-head > .cpr-nd-critical-roll:hover:not(:disabled),
+.cpr-nd-wounds-drawer .cpr-nd-drawer-head > .cpr-nd-critical-roll:focus-visible {
+  border-color: var(--cpr-nd-yellow);
   color: var(--cpr-nd-yellow);
   outline: 0;
-  background: transparent !important;
+  background-color: transparent !important;
   box-shadow: none;
-  filter: none;
-  text-shadow: 0 0 4px rgb(var(--cpr-nd-yellow-rgb) / 45%);
-}
-
-.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-count:hover:not(:disabled),
-.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-count:focus,
-.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-count:active {
-  outline: 0;
-  border: 0;
-  background: transparent !important;
-  box-shadow: none;
-  filter: none;
-}
-
-.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-count:not(.has-open-wounds):hover:not(:disabled),
-.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-count:not(.has-open-wounds):focus-visible {
-  color: var(--cpr-nd-ink);
-  text-shadow: 0 0 4px rgb(255 255 255 / 70%), 0 0 10px rgb(255 255 255 / 45%);
-  filter: drop-shadow(0 0 3px rgb(255 255 255 / 40%));
-}
-
-.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-count.has-open-wounds:hover:not(:disabled),
-.cpr-nd-vitals > .cpr-nd-criticals > .cpr-nd-wound-count.has-open-wounds:focus-visible {
-  color: var(--cpr-nd-crimson);
-  text-shadow: 0 0 4px rgb(255 0 60 / 70%), 0 0 10px rgb(255 0 60 / 45%);
-  filter: drop-shadow(0 0 3px rgb(255 0 60 / 45%));
+  text-shadow: none;
 }
 
 .cpr-nd-wound-list {
@@ -1488,22 +1489,43 @@
   z-index: 2;
   right: 12px;
   bottom: 10px;
+  left: 12px;
   text-align: right;
 }
 
-.cpr-nd-euro small {
+.cpr-nd-euro small,
+.cpr-nd-vitals > .cpr-nd-criticals .cpr-nd-wound-label {
   color: var(--cpr-nd-muted);
   font-size: 0.55rem;
 }
 
 .cpr-nd-euro .cpr-nd-ledger-value {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 100%;
+  margin: 0;
+  overflow: visible;
+  color: var(--cpr-nd-ink);
+  font: inherit;
+  text-align: right;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.cpr-nd-euro .cpr-nd-ledger-value > span {
   display: block;
   margin-top: 1px;
   max-width: 100%;
-  color: var(--cpr-nd-ink);
+  color: inherit;
   font: 700 0.8rem "CPR ND Mono", monospace;
-  background: transparent;
   text-align: right;
+  white-space: nowrap;
+}
+
+.cpr-nd-euro .cpr-nd-ledger-value:hover {
+  color: var(--cpr-nd-cyan);
+  text-shadow: 0 0 7px currentColor;
 }
 
 .cpr-sheet-nd .window-content .cpr-nd-euro > .cpr-nd-ledger-value,
