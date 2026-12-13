@@ -214,10 +214,9 @@ export default class CPRActor extends Actor {
       return super.createEmbeddedDocuments(embeddedName, items, context);
 
     // Don't add core items.
-    const coreItemIds = items.filter((i) => i.system?.core).map((i) => i._id);
-    if (coreItemIds.length > 0) {
+    if (items.some((item) => item.system?.core)) {
       Rules.lawyer(false, "CPR.messages.dontAddCoreItems");
-      items = items.filter((i) => !coreItemIds.includes(i._id));
+      items = items.filter((item) => !item.system?.core);
     }
 
     // Stack items.
@@ -229,20 +228,21 @@ export default class CPRActor extends Actor {
     const stackedItemReferences = [];
     if (canStack && !context.CPRsplitStack) {
       LOGGER.debug("Attempting to stack items on an actor sheet");
-      const dontCreate = [];
+      const itemsToCreate = [];
       for (const doc of items) {
-        // eslint-disable-next-line no-continue
-        if (!doc.system) continue;
-        const [returnValue] = await this.automaticallyStackItems(doc);
+        const [returnValue] = doc.system
+          ? await this.automaticallyStackItems(doc)
+          : [];
         if (returnValue) {
-          dontCreate.push(doc._id);
           // Keep track of the item that we stacked upon, so we can update the parent's
           // references later, if the item that was stacked is meant to be installed.
           stackedItemReferences.push({ id: returnValue._id, system: {} });
+        } else {
+          // Keep each unmerged entry even when several have no document ID.
+          itemsToCreate.push(doc);
         }
       }
-      // Don't create items that we should stack.
-      items = items.filter((i) => !dontCreate.includes(i._id));
+      items = itemsToCreate;
     }
 
     // Create the items
