@@ -44,6 +44,11 @@ const SKILL_CATEGORY_LABELS = {
   socialSkills: "CPR.characterSheetND.skillCategory.socialSkills",
   techniqueSkills: "CPR.characterSheetND.skillCategory.techniqueSkills",
 };
+const CYBERWARE_SLOT_FOUNDATION_TYPES = new Set([
+  "cyberwareExternal",
+  "cyberwareInternal",
+  "fashionware",
+]);
 const LEGACY_SKILL_COLUMN_ORDER = [
   ["awarenessSkills", "rangedweaponSkills"],
   ["controlSkills", "socialSkills"],
@@ -545,7 +550,10 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       backpackGroups,
       backpackItemCount,
       loadoutItemCount,
-      cyberware: Array.from(actor.itemTypes.cyberware ?? []).filter((item) => item.system.isInstalled),
+      cyberware: Array.from(actor.itemTypes.cyberware ?? []).filter((item) => (
+        item.system.isInstalledInActor
+        && !CYBERWARE_SLOT_FOUNDATION_TYPES.has(item.system.type)
+      )),
       criticalInjuries,
       hasOpenCriticalInjuries: criticalInjuries.length > 0,
       pinnedItems,
