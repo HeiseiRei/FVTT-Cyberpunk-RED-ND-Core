@@ -3,6 +3,7 @@ name: Validate Cyberpunk RED - ND Core
 on:
   push:
     branches:
+      - develop
       - main
       - pre-alpha-sht
   pull_request:
@@ -16,6 +17,14 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '26.15.0'
+          package-manager-cache: false
 
       - name: Validate Foundry manifest and JSON
         run: node scripts/validate-system.mjs
