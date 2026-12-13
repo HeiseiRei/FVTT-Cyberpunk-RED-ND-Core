@@ -45,7 +45,7 @@ export default class CPRContainerActor extends Actor {
     items,
     context = { createInstalled: true }
   ) {
-    if (!embeddedName === "Item")
+    if (embeddedName !== "Item")
       return super.createEmbeddedDocuments(embeddedName, items, context);
 
     // Don't add core items.

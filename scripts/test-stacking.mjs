@@ -37,14 +37,24 @@ const loader = registerHooks({
 
 class FoundryActor {
   items = [];
+  effects = [];
   apps = {};
-  async createEmbeddedDocuments(kind, items) {
-    assert.equal(kind, "Item");
-    return items.map((item, index) => {
-      const created = { ...item, id: item._id ?? `created-${index}` };
-      this.items.push(created);
+  async createEmbeddedDocuments(kind, documents, options) {
+    assert.ok(["Item", "ActiveEffect"].includes(kind));
+    const collection = kind === "Item" ? this.items : this.effects;
+    this.lastCreation = { documents, options };
+    return documents.map((document, index) => {
+      const created = { ...document, id: document._id ?? `created-${index}` };
+      collection.push(created);
       return created;
     });
+  }
+  async deleteEmbeddedDocuments(kind, ids, options) {
+    assert.equal(kind, "ActiveEffect");
+    const removed = this.effects.filter(effect => ids.includes(effect.id));
+    this.effects = this.effects.filter(effect => !ids.includes(effect.id));
+    this.lastDeletion = { ids, options };
+    return removed;
   }
   async updateEmbeddedDocuments(kind, changes) {
     assert.equal(kind, "Item");
@@ -115,6 +125,46 @@ for (const [label, createActor] of [
   })],
   ["container", () => new CPRContainerActor()],
 ]) {
+  for (const sheetOpen of [false, true]) {
+    test(`${label} delegates actor effect creation with sheet ${sheetOpen ? "open" : "closed"}`, async () => {
+      const actor = createActor();
+      if (!sheetOpen) actor.apps = {};
+      actor.automaticallyStackItems = () => assert.fail("Effect reached item stacking");
+      actor.handleMookDraggedItem = () => assert.fail("Effect reached mook item setup");
+
+      const sameIdItem = { ...ammo("Existing ammo", 3, "same-id"), id: "same-id" };
+      actor.items.push(sameIdItem);
+      const payload = [
+        { _id: "same-id", name: "Custom effect", system: {} },
+        { name: "Pain Shock marker", flags: { "cpr-lethality-up": { painShock: true } } },
+      ];
+      const options = { keepId: true, createInstalled: true };
+      const created = await actor.createEmbeddedDocuments("ActiveEffect", payload, options);
+      assert.equal(actor.lastCreation.documents, payload);
+      assert.equal(actor.lastCreation.options, options);
+      assert.equal(created.length, 2);
+      assert.equal(created[1].flags["cpr-lethality-up"].painShock, true);
+      assert.deepEqual(actor.items, [sameIdItem]);
+    });
+  }
+
+  test(`${label} deletes only the effect when an owned item shares its ID`, async () => {
+    const actor = createActor();
+    actor.getOwnedItem = () => assert.fail("Effect deletion looked up an owned item");
+    const item = { ...ammo("Existing ammo", 3, "same-id"), id: "same-id" };
+    const effect = { id: "same-id", name: "Custom effect" };
+    actor.items.push(item);
+    actor.effects.push(effect);
+
+    const ids = [effect.id];
+    const options = { render: false };
+    assert.deepEqual(await actor.deleteEmbeddedDocuments("ActiveEffect", ids, options), [effect]);
+    assert.equal(actor.lastDeletion.ids, ids);
+    assert.equal(actor.lastDeletion.options, options);
+    assert.deepEqual(actor.effects, []);
+    assert.deepEqual(actor.items, [item]);
+  });
+
   test(`${label} keeps plain gear separate from an upgraded stack`, async () => {
     const actor = createActor();
     actor.items.push({ ...gear(3, { installedUpgrades: [{}] }), id: "gear", _id: "gear" });

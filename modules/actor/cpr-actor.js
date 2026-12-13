@@ -211,7 +211,7 @@ export default class CPRActor extends Actor {
     const isMigration = !!(
       typeof context !== "undefined" && context.cprIsMigrating
     );
-    if (isMigration || !embeddedName === "Item")
+    if (isMigration || embeddedName !== "Item")
       return super.createEmbeddedDocuments(embeddedName, items, context);
 
     // Don't add core items.
@@ -308,7 +308,7 @@ export default class CPRActor extends Actor {
     // handling all references to containers and installable
     // items, so we just delete the item.
     const isMigration = !!options?.cprIsMigrating;
-    if (isMigration)
+    if (isMigration || embeddedName !== "Item")
       return super.deleteEmbeddedDocuments(embeddedName, ids, options);
 
     // For every item that we are deleting...
