@@ -8,6 +8,7 @@ import createImageContextMenu from "../../utils/cpr-imageContextMenu.js";
 import CPRMod from "../../rolls/cpr-modifiers.js";
 import CPRDialog from "../../dialog/cpr-dialog-application.js";
 import { ContainerUtils } from "../../item/mixins/cpr-container.js";
+import { planTransferDeletion } from "../../item/transfer-deletion.js";
 import CPRTargeting from "../../combat/cpr-targeting.js";
 import CPRAutoDamage from "../../combat/cpr-auto-damage.js";
 
@@ -1648,14 +1649,27 @@ function CPRActorSheetMixin(Base) {
       for (const item of deleteItemList) {
         // Delete non-ammo items.
         if (item.type !== "ammo") deleteList.push(item._id);
-        // Only delete ammo items if they have a non-zero stack size.
+        // Keep the source's loose ammo. Only empty stacks are candidates.
         if (item.type === "ammo" && item.system.amount === 0)
           deleteList.push(item._id);
       }
     }
 
     if (newItem && transferItem) {
-      await sourceActor.deleteEmbeddedDocuments("Item", deleteList, {
+      // Foundry's item drop can create the Item directly without going through
+      // the actor's embedded creation override. Finish a pending import first.
+      if (SystemUtils.GetInstallTree(newItem)?.length) {
+        await newItem.createInstalledItemsOnActor(true);
+      }
+
+      // A failed import must leave the source available for recovery.
+      if (sourceItem.system.hasInstalled &&
+          (!newItem.system.installedItems?.list?.length ||
+           newItem.system.installedItems.list.some(id => !this.actor.items.get(id)))) {
+        throw new Error("Cannot finish an item transfer with unresolved installed items.");
+      }
+      const deleteIds = planTransferDeletion(sourceActor, sourceItem._id, deleteList);
+      await sourceActor.deleteEmbeddedDocuments("Item", deleteIds, {
         // Don't unload the ammo when we are transferring weapons. Leave ammo stack as-is.
         unloadAmmo: false,
         // Delete nested installed items.

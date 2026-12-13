@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed drag transfers deleting shared ammunition or installed items still referenced on the source actor.
+
 - Fixed a tab error when closing an ND 2077 character sheet during opening. The sheet also restores the selected tab when it renders again.
 
 - Fixed automatic stacking of identical plain gear and clothing. Items with installed contents or different saved properties stay separate.
