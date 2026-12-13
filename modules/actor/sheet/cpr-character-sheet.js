@@ -599,6 +599,8 @@ function CPRCharacterActorSheetMixin(Base) {
 export class CPRCharacterActorSheetV2 extends CPRCharacterActorSheetMixin(
   CPRActorSheetV2
 ) {
+    static RESTORE_TABS_ON_RENDER = true;
+
     static DEFAULT_OPTIONS = {
       classes: ["sheet", "actor", "cpr-character-sheet-v2"],
       position: { width: 1050, height: 850 },
@@ -642,8 +644,10 @@ export class CPRCharacterActorSheetV2 extends CPRCharacterActorSheetMixin(
     async _onRender(context, options) {
       await super._onRender(context, options);
 
-      for (const [group, tab] of Object.entries(this.tabGroups)) {
-        if (tab) this.changeTab(tab, group, { force: true, updatePosition: false });
+      if (this.constructor.RESTORE_TABS_ON_RENDER) {
+        for (const [group, tab] of Object.entries(this.tabGroups)) {
+          if (tab) this.changeTab(tab, group, { force: true, updatePosition: false });
+        }
       }
       const contentSections = this.element.querySelectorAll(
         ".right-content-section, .bottom-content-section"

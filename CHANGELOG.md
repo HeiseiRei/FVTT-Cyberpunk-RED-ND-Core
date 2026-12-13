@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed a tab error when closing an ND 2077 character sheet during opening. The sheet also restores the selected tab when it renders again.
+
 - Fixed automatic stacking of identical plain gear and clothing. Items with installed contents or different saved properties stay separate.
 - Fixed purchases adding a second copy while a stack update was already in progress.
 

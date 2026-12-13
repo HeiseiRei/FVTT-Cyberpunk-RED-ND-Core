@@ -619,6 +619,7 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       ...context,
       isNDSheet: true,
       isND2077,
+      primaryTabs: isND2077 ? context.tabs : { dashboard: { active: true } },
       actor,
       isEditable: this.isEditable,
       skillLayout,

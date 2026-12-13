@@ -16,18 +16,18 @@
   </header>
 
   <nav class="cpr-nd-primary-tabs nav tabs" aria-label="Character dossier navigation">
-    <a class="cpr-nd-primary-tab active" data-action="tab" data-group="primary" data-tab="dashboard">
+    <a class="cpr-nd-primary-tab{{#if primaryTabs.dashboard.active}} active{{/if}}" data-action="tab" data-group="primary" data-tab="dashboard">
       {{localize "CPR.characterSheetND.dossier.dashboardTab"}}
     </a>
-    <a class="cpr-nd-primary-tab" data-action="tab" data-group="primary" data-tab="dossier">
+    <a class="cpr-nd-primary-tab{{#if primaryTabs.dossier.active}} active{{/if}}" data-action="tab" data-group="primary" data-tab="dossier">
       {{localize "CPR.characterSheetND.dossier.dossierTab"}}
     </a>
-    <a class="cpr-nd-primary-tab" data-action="tab" data-group="primary" data-tab="inventory">
+    <a class="cpr-nd-primary-tab{{#if primaryTabs.inventory.active}} active{{/if}}" data-action="tab" data-group="primary" data-tab="inventory">
       {{localize "CPR.characterSheetND.dossier.inventoryTab"}}
     </a>
   </nav>
 
-  <section class="tab cpr-nd-inventory-tab" data-group="primary" data-tab="inventory" aria-label="{{localize "CPR.characterSheetND.dossier.inventoryTab"}}">
+  <section class="tab cpr-nd-inventory-tab{{#if primaryTabs.inventory.active}} active{{/if}}" data-group="primary" data-tab="inventory" aria-label="{{localize "CPR.characterSheetND.dossier.inventoryTab"}}">
     <div class="cpr-nd-inventory-view" id="cpr-nd-inventory-view" role="region" aria-label="Field inventory">
       <div class="cpr-nd-inventory-heading">
         <div><small>PERSONAL STORAGE // {{actor.name}}</small><h2>FIELD INVENTORY <span>/// FULL MANIFEST</span></h2></div>
@@ -112,7 +112,7 @@
         role="menu" aria-label="Inventory item actions" hidden></div>
     </div>
   </section>
-  <div class="tab active cpr-nd-dashboard" data-group="primary" data-tab="dashboard">
+  <div class="tab cpr-nd-dashboard{{#if primaryTabs.dashboard.active}} active{{/if}}" data-group="primary" data-tab="dashboard">
   <div class="cpr-nd-columns">
     <aside class="cpr-nd-column cpr-nd-left">
       <section class="cpr-nd-panel cpr-nd-lifepath">
@@ -462,7 +462,7 @@
   </div>
   </div>
 
-  <section class="tab cpr-nd-dossier" data-group="primary" data-tab="dossier" aria-label="{{localize "CPR.characterSheetND.dossier.dossierTab"}}">
+  <section class="tab cpr-nd-dossier{{#if primaryTabs.dossier.active}} active{{/if}}" data-group="primary" data-tab="dossier" aria-label="{{localize "CPR.characterSheetND.dossier.dossierTab"}}">
     <header class="cpr-nd-dossier-header">
       <h2>{{localize "CPR.characterSheetND.dossier.feedTitle"}}</h2>
       <div class="cpr-nd-pin-counter" data-cpr-nd-pin-counter aria-live="polite">
