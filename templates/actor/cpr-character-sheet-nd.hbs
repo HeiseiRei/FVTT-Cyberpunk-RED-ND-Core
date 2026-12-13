@@ -123,15 +123,57 @@
         <div class="cpr-nd-pinned-lifepath">
           {{#each pinnedLifepathSlots as |pin|}}
             {{#if pin.isEmpty}}
-              <div class="cpr-nd-pinned-lifepath-empty">{{localize "CPR.characterSheetND.dossier.emptyRecord"}}</div>
+              {{#if ../isND2077}}<div class="cpr-nd-pinned-lifepath-empty" aria-label="Empty Lifepath slot"><span aria-hidden="true">+</span><span>EMPTY SLOT</span></div>{{/if}}
+            {{else if ../isND2077}}
+              <div class="cpr-nd-pinned-lifepath-entry">
+                <button type="button" class="cpr-nd-pinned-lifepath-record" data-action="tab" data-group="primary" data-tab="dossier" title="{{pin.value}}" aria-label="Open Lifepath record: {{pin.label}}">
+                  <small>{{pin.label}}</small><span>{{pin.value}}</span>
+                </button>
+                <button type="button" class="cpr-nd-entry-unpin" data-cpr-nd-action="pin-lifepath" data-lifepath-id="{{pin.id}}" aria-label="Unpin {{pin.label}}" title="UNPIN" {{#unless ../isEditable}}disabled{{/unless}}><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+              </div>
             {{else}}
-              <div class="cpr-nd-pinned-lifepath-record"><small>{{pin.label}}</small><span>{{pin.value}}</span></div>
+              <button type="button" class="cpr-nd-pinned-lifepath-record" data-action="tab" data-group="primary" data-tab="dossier" title="{{pin.value}}" aria-label="Open Lifepath record: {{pin.label}}">
+                <small>{{pin.label}}</small><span>{{pin.value}}</span>
+              </button>
             {{/if}}
           {{/each}}
         </div>
       </section>
 
       <section class="cpr-nd-panel cpr-nd-role-panel">
+        {{#if isND2077}}
+        <div class="cpr-nd-panel-label"><span>02 // ROLE MODULE</span><span>{{roles.length}} ROLES</span></div>
+        <div class="cpr-nd-role-list">
+          {{#each roles as |role|}}
+            <details class="cpr-nd-role-entry" {{#if role.isCurrent}}open{{/if}}>
+              <summary>
+                <span>{{localize (cprGetLocalizedlNameKey role.item.system.mainRoleAbility "roleAbility")}}</span>
+                <strong>RANK {{role.rank}}</strong>
+                {{#if role.isCurrent}}<small>CURRENT</small>{{/if}}
+              </summary>
+              <div class="cpr-nd-role-details">
+                {{#if role.isSolo}}
+                  {{#if role.soloAllocationAvailable}}
+                    <small class="cpr-nd-role-points">COMBAT AWARENESS</small>
+                  {{else}}
+                    <small class="cpr-nd-role-points">COMBAT AWARENESS ALLOCATION NOT STORED</small>
+                  {{/if}}
+                  <div class="cpr-nd-solo-awareness-grid">
+                    {{#each role.soloAbilities as |ability|}}
+                      <div class="cpr-nd-solo-awareness-entry"><span>{{ability.label}}</span><b>{{#if ability.available}}{{ability.rank}}{{else}}—{{/if}}</b></div>
+                    {{/each}}
+                  </div>
+                {{else}}
+                  {{#if role.isNetrunner}}<p class="cpr-nd-role-description">Rank Interface governs NET Actions.</p>{{/if}}
+                  {{#unless role.isNetrunner}}<p class="cpr-nd-role-description">{{localize (cprGetLocalizedlNameKey role.item.system.mainRoleAbility "roleAbility")}} · RANK {{role.rank}}</p>{{/unless}}
+                {{/if}}
+              </div>
+            </details>
+          {{else}}
+            <p class="cpr-nd-empty">NO ROLE RECORDS</p>
+          {{/each}}
+        </div>
+        {{else}}
         <div class="cpr-nd-panel-label"><span>02 // ROLE MODULE</span><span class="cpr-nd-cyan">LIVE</span></div>
         {{#if role}}
           <div class="cpr-nd-role-feature">
@@ -142,8 +184,10 @@
         {{else}}
           <p class="cpr-nd-empty">No role installed.</p>
         {{/if}}
+        {{/if}}
       </section>
 
+      {{#unless isND2077}}
       <section class="cpr-nd-panel cpr-nd-death">
         <div class="cpr-nd-panel-label"><span>03 // DEATH SAVE</span><span class="cpr-nd-crimson">CRITICAL</span></div>
         <div class="cpr-nd-death-content">
@@ -152,8 +196,24 @@
           <button type="button" data-cpr-nd-action="roll-death-save" data-roll-title="ROLL DEATH SAVE">ROLL <i class="fa-solid fa-skull-crossbones"></i></button>
         </div>
       </section>
+      {{/unless}}
 
       <section class="cpr-nd-panel cpr-nd-chrome">
+        {{#if isND2077}}
+        <div class="cpr-nd-panel-label"><span>03 // CHROME / BIO-MONITOR</span><span>{{pinnedCyberwareCount}} PINNED</span></div>
+        <div class="cpr-nd-cyber-list">
+          {{#each cyberware as |item|}}
+            <div class="cpr-nd-cyber-entry{{#if item.system.favorite}} is-pinned{{/if}}">
+              <button type="button" class="cpr-nd-cyber-row" data-cpr-nd-action="open-item" data-item-id="{{item.id}}">
+                <span>{{item.name}}</span><small>{{item.system.humanityLoss.static}} HL</small>
+              </button>
+              <button type="button" class="cpr-nd-entry-unpin" data-cpr-nd-action="toggle-item-pin" data-item-id="{{item.id}}" aria-label="{{#if item.system.favorite}}Unpin{{else}}Pin{{/if}} {{item.name}}" title="{{#if item.system.favorite}}UNPIN{{else}}PIN{{/if}}" aria-pressed="{{item.system.favorite}}" {{#unless ../isEditable}}disabled{{/unless}}><i class="fa-solid fa-thumbtack" aria-hidden="true"></i></button>
+            </div>
+          {{else}}
+            <p class="cpr-nd-empty">NO CHROME DETECTED</p>
+          {{/each}}
+        </div>
+        {{else}}
         <div class="cpr-nd-panel-label"><span>04 // CHROME / BIO-MONITOR</span><span>{{cyberware.length}} INSTALLED</span></div>
         <div class="cpr-nd-cyber-list">
           {{#each cyberware as |item|}}
@@ -165,12 +225,17 @@
             <p class="cpr-nd-empty">NO CHROME DETECTED</p>
           {{/each}}
         </div>
+        {{/if}}
       </section>
     </aside>
 
     <section class="cpr-nd-column cpr-nd-center">
       <section class="cpr-nd-panel cpr-nd-vitals {{#if seriouslyWounded}}is-seriously-wounded{{/if}}">
+        {{#if isND2077}}
+        <div class="cpr-nd-panel-label"><span>00 // BIOMETRIC READOUT</span><span class="cpr-nd-sync-status {{woundStateClass}}" data-wound-state="{{actor.system.derivedStats.currentWoundState}}"><i aria-hidden="true"></i>SYNC {{actor.system.derivedStats.currentWoundState}}</span></div>
+        {{else}}
         <div class="cpr-nd-panel-label"><span>00 // BIOMETRIC READOUT</span><span>SYNC {{actor.system.derivedStats.currentWoundState}}</span></div>
+        {{/if}}
         <div class="cpr-nd-vitals-art">
           <button class="cpr-nd-vitals-portrait" type="button" data-cpr-nd-action="portrait" aria-label="Edit character token art" {{#unless isEditable}}disabled{{/unless}}>
             <img src="{{actor.img}}" alt="{{actor.name}}">
@@ -194,6 +259,19 @@
         </div>
         {{#if cyberpsychosisWarning}}<div class="cpr-nd-cyberpsycho">!! CYBERPSYCHOSIS WARNING !!</div>{{/if}}
       </section>
+
+      {{#if isND2077}}
+      <section class="cpr-nd-panel cpr-nd-death">
+        <div class="cpr-nd-panel-label"><span>04 // DEATH SAVE</span><span class="cpr-nd-crimson">CRITICAL</span></div>
+        <div class="cpr-nd-death-content">
+          <span class="cpr-nd-death-readout" aria-hidden="true">
+            <span class="cpr-nd-death-default">ROLL UNDER {{deathSaveThreshold}}</span>
+            <span class="cpr-nd-death-hover">BODY {{deathSaveBody}} // PENALTY +{{deathSavePenalty}}</span>
+          </span>
+          <button type="button" data-cpr-nd-action="roll-death-save" data-roll-title="ROLL DEATH SAVE">ROLL</button>
+        </div>
+      </section>
+      {{/if}}
 
       <section class="cpr-nd-panel cpr-nd-spine-panel">
         <div class="cpr-nd-panel-label"><span>05 // CORE STATS</span></div>
@@ -238,13 +316,22 @@
       </section>
 
       <section class="cpr-nd-panel cpr-nd-favorites">
-        <div class="cpr-nd-panel-label"><span>PINNED // QUICK CHECKS</span><button type="button" data-cpr-nd-action="toggle-skills">OPEN NEURAL DATABASE <i class="fa-solid fa-chevron-up"></i></button></div>
+        <div class="cpr-nd-panel-label"><span>{{#if isND2077}}06 // PINNED // QUICK CHECKS{{else}}PINNED // QUICK CHECKS{{/if}}</span><button type="button" data-cpr-nd-action="toggle-skills">OPEN NEURAL DATABASE <i class="fa-solid fa-chevron-up"></i></button></div>
         <div class="cpr-nd-favorite-list">
           <div class="cpr-nd-quick-checks-grid">
             {{#each pinnedSkills as |skill|}}
+              {{#if ../isND2077}}
+              <div class="cpr-nd-quick-check">
+                <button type="button" class="cpr-nd-quick-skill-card {{#if (eq skill.rank 0)}}is-zero{{/if}} {{#if skill.isHigh}}is-high{{/if}} {{#if skill.isMaster}}is-master{{/if}}" data-cpr-nd-action="roll-skill" data-cpr-nd-quick-skill data-item-id="{{skill.id}}" data-skill-id="{{skill.id}}" title="{{skill.statAbbr}} ({{skill.statValue}}) + {{localize (cprGetLocalizedlNameKey skill.document)}} ({{skill.rank}}) = {{skill.total}}">
+                  <span>{{localize (cprGetLocalizedlNameKey skill.document)}}</span><b>+{{skill.total}}</b>
+                </button>
+                <button type="button" class="cpr-nd-entry-unpin" data-cpr-nd-action="pin-skill" data-item-id="{{skill.id}}" aria-label="Unpin {{localize (cprGetLocalizedlNameKey skill.document)}}" title="UNPIN" {{#unless ../isEditable}}disabled{{/unless}}><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+              </div>
+              {{else}}
               <button type="button" class="cpr-nd-quick-skill-card {{#if (eq skill.rank 0)}}is-zero{{/if}} {{#if skill.isHigh}}is-high{{/if}} {{#if skill.isMaster}}is-master{{/if}}" data-cpr-nd-action="roll-skill" data-cpr-nd-quick-skill data-item-id="{{skill.id}}" data-skill-id="{{skill.id}}" title="{{skill.statAbbr}} ({{skill.statValue}}) + {{localize (cprGetLocalizedlNameKey skill.document)}} ({{skill.rank}}) = {{skill.total}}">
                 <span>{{localize (cprGetLocalizedlNameKey skill.document)}}</span><b>+{{skill.total}}</b>
               </button>
+              {{/if}}
             {{else}}<span class="cpr-nd-empty">Pin skills in the database to keep them here.</span>{{/each}}
           </div>
         </div>
@@ -253,40 +340,91 @@
 
     <aside class="cpr-nd-column cpr-nd-right">
       <section class="cpr-nd-panel cpr-nd-weapons" data-equip-drop="weapon">
-        <div class="cpr-nd-panel-label"><span>06 // WEAPON SYSTEMS</span><span>{{handCount}} SLOTS - {{usedHands}} USED{{#if handsOverLimit}} / OVER LIMIT{{/if}}</span></div>
+        <div class="cpr-nd-panel-label"><span>{{#if isND2077}}07{{else}}06{{/if}} // WEAPON SYSTEMS</span><span>{{handCount}} SLOTS - {{usedHands}} USED{{#if handsOverLimit}} / OVER LIMIT{{/if}}</span></div>
         {{#each weapons as |weapon|}}
-          <article class="cpr-nd-weapon{{#if weapon.system.isRanged}} cprx-weapon{{/if}}" data-cpr-nd-weapon-drag draggable="true" data-item-id="{{weapon.id}}">
+          <article class="cpr-nd-weapon{{#if ../isND2077}} cpr-nd-weapon-2077{{/if}}{{#if weapon.system.isRanged}} cprx-weapon{{/if}}" data-cpr-nd-weapon-drag draggable="true" data-item-id="{{weapon.id}}">
             <div class="cpr-nd-weapon-top">
+              {{#if ../isND2077}}
+              <div class="cpr-nd-weapon-type-row"><small>WEAPON SLOT {{weapon.slotLabel}} // {{localize (cprFindConfigValue "weaponTypes" weapon.system.weaponType)}}</small><span class="cpr-nd-target-status" data-cpr-nd-target-indicator>NO TARGET</span></div>
+              <button type="button" class="cpr-nd-item-name cpr-nd-weapon-name cpr-nd-weapon-drag" data-cpr-nd-weapon-drag draggable="true" data-cpr-nd-action="open-item" data-item-id="{{weapon.id}}">{{weapon.name}}</button>
+              {{else}}
               <button type="button" class="cpr-nd-item-name cpr-nd-weapon-drag" data-cpr-nd-weapon-drag draggable="true" data-cpr-nd-action="open-item" data-item-id="{{weapon.id}}">{{weapon.name}}</button>
               <div class="cpr-nd-weapon-actions cpr-nd-weapon-primary-actions">
                 <button type="button" data-cpr-nd-action="roll-weapon" data-item-id="{{weapon.id}}"><i class="fa-solid fa-crosshairs"></i> <span class="cpr-nd-attack-label" data-default-label="ATTACK">ATTACK</span></button>
                 <button type="button" class="cpr-nd-damage" data-cpr-nd-action="roll-damage" data-item-id="{{weapon.id}}">{{weapon.system.damage}}</button>
               </div>
+              {{/if}}
             </div>
-            <div class="cpr-nd-weapon-meta"><span class="cpr-nd-weapon-rof">RoF {{weapon.system.rof}}</span><span>{{#if weapon.system.isRanged}}{{#if weapon.system.hasAmmoLoaded}}{{weapon.system.loadedAmmo.name}} · {{/if}}<b class="cpr-nd-ammo-count">{{weapon.system.magazine.value}} / {{weapon.system.magazine.max}}</b> AMMO{{else}}MELEE{{/if}}</span></div>
-            {{#if weapon.system.isRanged}}
-              <div class="cpr-nd-weapon-utility-row">
-                <div class="cpr-nd-weapon-actions cpr-nd-weapon-load-actions">
+            {{#if ../isND2077}}
+              <div class="cpr-nd-weapon-stat-row">
+              <div class="cpr-nd-weapon-stat"><small>DAMAGE</small><button type="button" class="cpr-nd-damage cpr-nd-weapon-stat-value" data-cpr-nd-action="roll-damage" data-item-id="{{weapon.id}}">{{weapon.system.damage}}</button></div>
+              <div class="cpr-nd-weapon-stat cpr-nd-weapon-ammo-stat" {{#if weapon.system.hasAmmoLoaded}}title="{{weapon.system.loadedAmmo.name}}"{{/if}}><small>AMMO</small>{{#if weapon.system.isRanged}}<b class="cpr-nd-ammo-count cpr-nd-weapon-stat-value">{{weapon.system.magazine.value}} / {{weapon.system.magazine.max}}</b>{{else}}<b class="cpr-nd-weapon-stat-value">N/A</b>{{/if}}</div>
+              <div class="cpr-nd-weapon-stat"><small>ROF</small><b class="cpr-nd-weapon-stat-value">{{weapon.system.rof}}</b></div>
+              </div>
+              <div class="cpr-nd-weapon-actions cpr-nd-weapon-primary-actions cpr-nd-weapon-attack-row">
+                <button type="button" data-cpr-nd-action="roll-weapon" data-item-id="{{weapon.id}}"><i class="fa-solid fa-crosshairs"></i> <span class="cpr-nd-attack-label" data-default-label="ATTACK">ATTACK</span></button>
+              </div>
+              {{#if weapon.system.isRanged}}
+                <div class="cpr-nd-weapon-actions cpr-nd-weapon-utility-row">
                   <button type="button" data-cpr-nd-action="reload-weapon" data-action="reload-ammo" data-item-id="{{weapon.id}}" {{#unless ../isEditable}}disabled{{/unless}}><i class="fa-solid fa-rotate-right"></i> RELOAD</button>
+                  <button type="button" data-cpr-nd-action="aim-weapon" data-fire-mode="aimed" data-item-id="{{weapon.id}}" aria-pressed="{{weapon.isAimed}}" {{#unless ../isEditable}}disabled{{/unless}}><i class="far fa-{{#if weapon.isAimed}}circle-dot{{else}}circle{{/if}}"></i> AIM</button>
                   <button type="button" data-cpr-nd-action="change-ammo" data-action="select-ammo" data-item-id="{{weapon.id}}" {{#unless ../isEditable}}disabled{{/unless}}><i class="fa-solid fa-arrow-right-arrow-left"></i> SWAP AMMO</button>
                 </div>
-                <div class="weapon-mode cpr-nd-weapon-mode">
-                  <ul>
-                    <li>
-                      <span>AIM</span>
-                      <button type="button" class="cpr-nd-mode-toggle" data-cpr-nd-action="aim-weapon" data-fire-mode="aimed" data-item-id="{{weapon.id}}" aria-pressed="{{weapon.isAimed}}" {{#unless ../isEditable}}disabled{{/unless}}>
-                        <i class="far fa-{{#if weapon.isAimed}}circle-dot{{else}}circle{{/if}}"></i>
-                      </button>
-                    </li>
-                  </ul>
+              {{/if}}
+            {{else}}
+              <div class="cpr-nd-weapon-meta"><span class="cpr-nd-weapon-rof">RoF {{weapon.system.rof}}</span><span>{{#if weapon.system.isRanged}}{{#if weapon.system.hasAmmoLoaded}}{{weapon.system.loadedAmmo.name}} · {{/if}}<b class="cpr-nd-ammo-count">{{weapon.system.magazine.value}} / {{weapon.system.magazine.max}}</b> AMMO{{else}}MELEE{{/if}}</span></div>
+              {{#if weapon.system.isRanged}}
+                <div class="cpr-nd-weapon-utility-row">
+                  <div class="cpr-nd-weapon-actions cpr-nd-weapon-load-actions">
+                    <button type="button" data-cpr-nd-action="reload-weapon" data-action="reload-ammo" data-item-id="{{weapon.id}}" {{#unless ../isEditable}}disabled{{/unless}}><i class="fa-solid fa-rotate-right"></i> RELOAD</button>
+                    <button type="button" data-cpr-nd-action="change-ammo" data-action="select-ammo" data-item-id="{{weapon.id}}" {{#unless ../isEditable}}disabled{{/unless}}><i class="fa-solid fa-arrow-right-arrow-left"></i> SWAP AMMO</button>
+                  </div>
+                  <div class="weapon-mode cpr-nd-weapon-mode">
+                    <ul>
+                      <li>
+                        <span>AIM</span>
+                        <button type="button" class="cpr-nd-mode-toggle" data-cpr-nd-action="aim-weapon" data-fire-mode="aimed" data-item-id="{{weapon.id}}" aria-pressed="{{weapon.isAimed}}" {{#unless ../isEditable}}disabled{{/unless}}>
+                          <i class="far fa-{{#if weapon.isAimed}}circle-dot{{else}}circle{{/if}}"></i>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
-              </div>
+              {{/if}}
             {{/if}}
           </article>
-        {{else}}<p class="cpr-nd-empty">NO WEAPON DATA</p>{{/each}}
+        {{else}}
+          {{#if isND2077}}
+          <div class="cpr-nd-weapon cpr-nd-weapon-empty"><small>WEAPON SLOT 1</small><span>EMPTY</span></div>
+          {{else}}
+          <p class="cpr-nd-empty">NO WEAPON DATA</p>
+          {{/if}}
+        {{/each}}
       </section>
 
       <section class="cpr-nd-panel cpr-nd-armor" data-equip-drop="armor">
+        {{#if isND2077}}
+        <div class="cpr-nd-panel-label"><span>08 // ARMOR</span><span>HEAD / BODY SP</span></div>
+        {{#if armorDisplay.hasArmor}}
+          <div class="cpr-nd-armor-grid{{#if armorDisplay.isDual}} is-dual{{/if}}">
+            {{#if armorDisplay.head}}
+              <button type="button" class="cpr-nd-armor-name{{#if armorDisplay.isDual}} is-dual{{/if}}" data-zone="head" data-cpr-nd-action="open-item" data-item-id="{{armorDisplay.head.id}}" title="{{armorDisplay.head.name}}">{{armorDisplay.head.name}}</button>
+              <div class="cpr-nd-armor-sp" data-zone="head"><span>HEAD</span><b>{{armorDisplay.head.headCurrent}} / {{armorDisplay.head.headMax}}</b></div>
+              <button type="button" class="cpr-nd-armor-minus" data-zone="head" data-cpr-nd-action="ablate-armor" data-item-id="{{armorDisplay.head.id}}" data-location="head" aria-label="Reduce Head SP by 1" {{#unless isEditable}}disabled{{/unless}}>SP −1</button>
+              {{#unless armorDisplay.isDual}}<button type="button" class="repair cpr-nd-armor-repair" data-zone="head" data-item-id="{{armorDisplay.head.id}}" aria-label="Repair {{armorDisplay.head.name}}" {{#unless isEditable}}disabled{{/unless}}>REPAIR</button>{{/unless}}
+            {{/if}}
+            {{#if armorDisplay.body}}
+              {{#unless armorDisplay.isDual}}<button type="button" class="cpr-nd-armor-name" data-zone="body" data-cpr-nd-action="open-item" data-item-id="{{armorDisplay.body.id}}" title="{{armorDisplay.body.name}}">{{armorDisplay.body.name}}</button>{{/unless}}
+              <div class="cpr-nd-armor-sp" data-zone="body"><span>BODY</span><b>{{armorDisplay.body.bodyCurrent}} / {{armorDisplay.body.bodyMax}}</b></div>
+              <button type="button" class="cpr-nd-armor-minus" data-zone="body" data-cpr-nd-action="ablate-armor" data-item-id="{{armorDisplay.body.id}}" data-location="body" aria-label="Reduce Body SP by 1" {{#unless isEditable}}disabled{{/unless}}>SP −1</button>
+              {{#unless armorDisplay.isDual}}<button type="button" class="repair cpr-nd-armor-repair" data-zone="body" data-item-id="{{armorDisplay.body.id}}" aria-label="Repair {{armorDisplay.body.name}}" {{#unless isEditable}}disabled{{/unless}}>REPAIR</button>{{/unless}}
+            {{/if}}
+            {{#if armorDisplay.isDual}}<button type="button" class="repair cpr-nd-armor-repair is-dual" data-zone="head" data-item-id="{{armorDisplay.head.id}}" aria-label="Repair {{armorDisplay.head.name}}" {{#unless isEditable}}disabled{{/unless}}>REPAIR</button>{{/if}}
+          </div>
+        {{else}}
+          <p class="cpr-nd-empty">NO EQUIPPED ARMOR</p>
+        {{/if}}
+        {{else}}
         <div class="cpr-nd-panel-label"><span>07 // ARMOR / SP</span><span>ABLATION</span></div>
         {{#each armor as |item|}}
           <div class="cpr-nd-armor-row">
@@ -296,15 +434,28 @@
             <button type="button" class="repair cpr-nd-armor-repair" data-item-id="{{item.id}}" data-tooltip="{{localize "CPR.actorSheets.commonActions.repair"}}" aria-label="{{localize "CPR.actorSheets.commonActions.repair"}}" {{#unless ../isEditable}}disabled{{/unless}}><i class="fas fa-screwdriver-wrench"></i></button>
           </div>
         {{else}}<p class="cpr-nd-empty">NO EQUIPPED ARMOR</p>{{/each}}
+        {{/if}}
       </section>
 
       <section class="cpr-nd-panel cpr-nd-gear">
+        {{#if isND2077}}
+        <div class="cpr-nd-panel-label"><span>09 // STREET MANIFEST</span><span>{{pinnedItems.length}} PINNED</span></div>
+        <div class="cpr-nd-gear-list">
+          {{#each pinnedItems as |item|}}
+            <div class="cpr-nd-gear-entry">
+              <button type="button" class="cpr-nd-gear-open" data-cpr-nd-action="open-item" data-item-id="{{item.id}}" title="{{item.name}}"><span>{{item.name}}</span><b>{{#if item.system.amount}}×{{item.system.amount}}{{else}}OPEN{{/if}}</b></button>
+              <button type="button" class="cpr-nd-entry-unpin" data-cpr-nd-action="toggle-item-pin" data-item-id="{{item.id}}" aria-label="Unpin {{item.name}}" title="UNPIN" {{#unless ../isEditable}}disabled{{/unless}}><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </div>
+          {{else}}<p class="cpr-nd-empty">MANIFEST EMPTY</p>{{/each}}
+        </div>
+        {{else}}
         <div class="cpr-nd-panel-label"><span>08 // STREET MANIFEST</span><span>{{pinnedItems.length}} PINNED</span></div>
         <div class="cpr-nd-gear-list">
           {{#each pinnedItems as |item|}}
             <button type="button" data-cpr-nd-action="open-item" data-item-id="{{item.id}}"><span><i class="fa-solid fa-thumbtack"></i> {{item.name}}</span><b>{{#if item.system.amount}}×{{item.system.amount}}{{else}}OPEN{{/if}}</b></button>
           {{else}}<p class="cpr-nd-empty">MANIFEST EMPTY</p>{{/each}}
         </div>
+        {{/if}}
       </section>
 
     </aside>
@@ -315,7 +466,7 @@
     <header class="cpr-nd-dossier-header">
       <h2>{{localize "CPR.characterSheetND.dossier.feedTitle"}}</h2>
       <div class="cpr-nd-pin-counter" data-cpr-nd-pin-counter aria-live="polite">
-        {{localize "CPR.characterSheetND.dossier.pinCounter"}}: <strong>{{pinnedLifepath.length}} / 3</strong>
+        {{localize "CPR.characterSheetND.dossier.pinCounter"}}: <strong>{{pinnedLifepath.length}} / {{pinLimit}}</strong>
       </div>
     </header>
     <div class="cpr-nd-dossier-grid">

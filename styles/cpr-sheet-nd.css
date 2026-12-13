@@ -1401,8 +1401,7 @@
   font: 700 0.58rem "CPR ND Mono", monospace;
 }
 
-.cpr-nd-mode-toggle,
-.cpr-nd-peek-selector {
+.cpr-nd-mode-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1420,14 +1419,12 @@
   line-height: 1;
 }
 
-.cpr-nd-mode-toggle i,
-.cpr-nd-peek-selector i {
+.cpr-nd-mode-toggle i {
   margin: 0;
   font-size: inherit;
 }
 
-.cpr-nd-mode-toggle[aria-pressed="true"],
-.cpr-nd-peek-selector.is-active {
+.cpr-nd-mode-toggle[aria-pressed="true"] {
   color: var(--cpr-nd-yellow);
   text-shadow: 0 0 6px var(--cpr-nd-cyan);
 }

@@ -127,6 +127,14 @@ const INVENTORY_TYPES = Object.keys(CPR.inventoryCategories);
 const LOADOUT_TYPES = new Set(["weapon", "armor", "drug"]);
 const LIFEPATH_POSTERS_FLAG = "lifepathPosters";
 const LIFEPATH_TRACE_HEADERS_FLAG = "lifepathTraceHeaders";
+const SOLO_AWARENESS_ABILITIES = [
+  ["damageDeflection", "CPR.global.role.solo.ability.damageDeflection"],
+  ["fumbleRecovery", "CPR.global.role.solo.ability.fumbleRecovery"],
+  ["initiativeReaction", "CPR.global.role.solo.ability.initiativeReaction"],
+  ["precisionAttack", "CPR.global.role.solo.ability.precisionAttack"],
+  ["spotWeakness", "CPR.global.role.solo.ability.spotWeakness"],
+  ["threatDetection", "CPR.global.role.solo.ability.threatDetection"],
+];
 const CUSTOM_NETWORK_BLOCKS_FLAG = "customNetworkBlocks";
 const DOSSIER_PORTRAIT_FLAG = "dossierPortrait";
 const DOSSIER_RULER_HEIGHT_FLAG = "dossierRulerHeight";
@@ -266,7 +274,13 @@ function sortInventoryCategoryItems(items, order) {
   });
 }
 
+function normalizeRoleAbility(value) {
+  return String(value ?? "").toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
 export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
+  static IS_ND_2077 = false;
+
   static DEFAULT_OPTIONS = {
     ...CPRCharacterActorSheetV2.DEFAULT_OPTIONS,
     classes: [...CPRCharacterActorSheetV2.DEFAULT_OPTIONS.classes, "cpr-sheet-nd"],
@@ -303,6 +317,7 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const actor = this.document;
+    const isND2077 = this.constructor.IS_ND_2077 === true;
     const handCount = actor.getHands();
     const usedHands = Math.max(0, handCount - actor.getFreeHands());
     const stats = STAT_ORDER
@@ -347,12 +362,25 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
         const indexB = weaponOrderIndex.get(b.id) ?? Number.MAX_SAFE_INTEGER;
         return indexA - indexB;
       });
-    const weaponCards = weapons.slice(0, 3).map((weapon) => ({
-      id: weapon.id,
-      name: weapon.name,
-      system: weapon.system,
-      isAimed: actor.getFlag(game.system.id, `firetype-${weapon.id}`) === "aimed",
-    }));
+    let nextWeaponSlot = 1;
+    const weaponCards = weapons.map((weapon) => {
+      const handsRequired = Math.max(0, Number(actor.getRequiredWeaponHands(weapon)) || 0);
+      const slotLabel = handsRequired > 0
+        ? Array.from(
+          { length: handsRequired },
+          (_, index) => nextWeaponSlot + index
+        ).join("+")
+        : "CYBER";
+      nextWeaponSlot += handsRequired;
+      return {
+        id: weapon.id,
+        name: weapon.name,
+        system: weapon.system,
+        slotLabel,
+        isAimed: actor.getFlag(game.system.id, `firetype-${weapon.id}`) === "aimed",
+      };
+    });
+    const displayedWeapons = isND2077 ? weaponCards : weaponCards.slice(0, 3);
     const armorItems = Array.from(actor.itemTypes.armor ?? []);
     const armorStats = new Map(await Promise.all(armorItems.map(async (item) => {
       const [headMax, headCurrent, bodyMax, bodyCurrent] = await Promise.all([
@@ -376,6 +404,66 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       .find((item) => item.system.mainRoleAbility === actor.system.roleInfo.activeRole)
       ?? roles[0]
       ?? null;
+    const roleCards = roles.map((item) => {
+      const mainAbility = item.system.mainRoleAbility;
+      const isSolo = [
+        "combatAwareness",
+        game.i18n.localize("CPR.global.role.solo.ability.combatAwareness"),
+      ].some((name) => normalizeRoleAbility(name) === normalizeRoleAbility(mainAbility));
+      const abilities = Array.from(item.system.abilities ?? []);
+      const soloAbilities = SOLO_AWARENESS_ABILITIES.map(([key, labelKey]) => {
+        const label = game.i18n.localize(labelKey);
+        const ability = abilities.find((candidate) => (
+          normalizeRoleAbility(candidate.name) === normalizeRoleAbility(key)
+          || normalizeRoleAbility(candidate.name) === normalizeRoleAbility(label)
+        ));
+        return {
+          key,
+          label,
+          available: Boolean(ability),
+          rank: ability?.rank,
+        };
+      });
+      return {
+        id: item.id,
+        item,
+        isCurrent: mainAbility === actor.system.roleInfo.activeRole,
+        isSolo,
+        isNetrunner: normalizeRoleAbility(mainAbility) === "interface"
+          || normalizeRoleAbility(mainAbility) === normalizeRoleAbility(
+            game.i18n.localize("CPR.global.role.netrunner.ability.interface")
+          ),
+        rank: item.system.rank,
+        soloAbilities,
+        soloAllocationAvailable: soloAbilities.some(({ available }) => available),
+      };
+    });
+    const equippedArmor = armor;
+    const armorById = new Map(equippedArmor.map((item) => [item.id, item]));
+    const findTrackedArmor = (location) => {
+      const locationKey = location === "head" ? "Head" : "Body";
+      const trackedId = actor.system.externalData?.[`currentArmor${locationKey}`]?.id;
+      return armorById.get(trackedId)
+        ?? equippedArmor.find((item) => item.system[`is${location === "head" ? "Head" : "Body"}Location`])
+        ?? null;
+    };
+    const headArmor = findTrackedArmor("head");
+    const bodyArmor = findTrackedArmor("body");
+    const armorDisplay = {
+      head: headArmor,
+      body: bodyArmor,
+      hasArmor: Boolean(headArmor || bodyArmor),
+      isDual: Boolean(headArmor && bodyArmor && headArmor.id === bodyArmor.id),
+    };
+    const deathSavePenalty = Number(actor.system.derivedStats.deathSave.value) || 0;
+    const deathSaveBody = Number(actor.system.stats.body.value) || 0;
+    const woundState = actor.system.derivedStats.currentWoundState;
+    const woundStateClass = ({
+      notWounded: "is-not-wounded",
+      seriouslyWounded: "is-seriously-wounded",
+      lightlyWounded: "is-lightly-wounded",
+      mortallyWounded: "is-mortally-wounded",
+    })[woundState] ?? "is-not-wounded";
     const luck = actor.system.stats.luck;
     const luckMax = Math.max(0, Math.floor(Number(luck.max ?? luck.value) || 0));
     const luckValue = Number(luck.value) || 0;
@@ -433,7 +521,7 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
         ))
         .filter((pin, index, pins) => pins.findIndex((other) => other.id === pin.id) === index)
         .map((pin) => ({ ...pin, label: lifePathLabels.get(pin.id) }))
-        .slice(0, 3)
+        .slice(0, isND2077 ? 4 : 3)
       : [];
     const pinnedLifePathIds = new Set(pinnedLifepath.map(({ id }) => id));
     const lifePathModules = LIFEPATH_GROUPS.map(({ id, label }) => ({
@@ -468,10 +556,9 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
             : "CUSTOM // TRACE",
         }))
       : [];
-    const pinnedLifepathSlots = [
-      ...pinnedLifepath.map((pin) => ({ ...pin, isEmpty: false })),
-      ...Array.from({ length: 3 - pinnedLifepath.length }, () => ({ isEmpty: true })),
-    ];
+    const pinnedLifepathSlots = pinnedLifepath.length
+      ? pinnedLifepath.map((pin) => ({ ...pin, isEmpty: false }))
+      : [{ isEmpty: true }];
     const inventoryOrder = actor.getFlag(game.system.id, "inventoryOrder");
     const inventoryDocuments = INVENTORY_TYPES.flatMap((type) => {
       const categoryItems = Array.from(actor.itemTypes[type] ?? [])
@@ -521,11 +608,17 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
     const backpackItemCount = backpackGroups.reduce((count, group) => count + group.rows.length, 0);
     const loadoutItemCount = loadoutGroups.reduce((count, group) => count + group.rows.length, 0);
     const pinnedItems = inventoryDocuments.filter((item) => item.system.favorite);
+    const cyberware = Array.from(actor.itemTypes.cyberware ?? []).filter((item) => (
+      item.system.isInstalledInActor
+      && !CYBERWARE_SLOT_FOUNDATION_TYPES.has(item.system.type)
+    ));
+    const pinnedCyberwareCount = cyberware.filter((item) => item.system.favorite).length;
     const criticalInjuries = Array.from(actor.itemTypes.criticalInjury ?? []);
 
     return {
       ...context,
       isNDSheet: true,
+      isND2077,
       actor,
       isEditable: this.isEditable,
       skillLayout,
@@ -544,22 +637,26 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       activeSkillsFilter: this._skillsFilter === "trained" ? "trained" : "all",
       allSkillsFilterActive: this._skillsFilter !== "trained",
       trainedSkillsFilterActive: this._skillsFilter === "trained",
-      weapons: weaponCards,
+      weapons: displayedWeapons,
       armor,
       loadoutGroups,
       backpackGroups,
       backpackItemCount,
       loadoutItemCount,
-      cyberware: Array.from(actor.itemTypes.cyberware ?? []).filter((item) => (
-        item.system.isInstalledInActor
-        && !CYBERWARE_SLOT_FOUNDATION_TYPES.has(item.system.type)
-      )),
+      cyberware,
+      pinnedCyberwareCount,
       criticalInjuries,
       hasOpenCriticalInjuries: criticalInjuries.length > 0,
       pinnedItems,
       inventoryRows,
       inventorySearch: this._inventorySearch ?? "",
       role,
+      roles: roleCards,
+      armorDisplay,
+      deathSavePenalty,
+      deathSaveBody,
+      deathSaveThreshold: deathSaveBody - deathSavePenalty,
+      woundStateClass,
       lifePathModules,
       lifePathFields: lifePathFields.map((field) => ({
         ...field,
@@ -575,6 +672,7 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       dossierRulerTicks,
       pinnedLifepath,
       pinnedLifepathSlots,
+      pinLimit: isND2077 ? 4 : 3,
       luckValue,
       luckMax,
       luckSegments,
@@ -610,6 +708,12 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       this._ndSkillsUiState = undefined;
     }
     if (this.element.classList.contains("cpr-nd-wounds-open")) this.#positionCriticalWoundsDrawer();
+    if (this.constructor.IS_ND_2077 === true) this.#updateTargetIndicator();
+    if (this.constructor.IS_ND_2077 === true && !this._ndTargetHook) {
+      this._ndTargetHook = Hooks.on("targetToken", (user) => {
+        if (user?.id === game.user.id) this.#updateTargetIndicator();
+      });
+    }
 
     surface.addEventListener("click", (event) => {
       const clickTarget = event.target instanceof Element ? event.target : null;
@@ -936,6 +1040,14 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
     });
     this.#filterInventory(surface);
     this.#filterSkillsByRank(surface, this._skillsFilter ?? "all");
+  }
+
+  _onClose(options) {
+    if (this._ndTargetHook) {
+      Hooks.off("targetToken", this._ndTargetHook);
+      this._ndTargetHook = undefined;
+    }
+    return super._onClose(options);
   }
 
   #startInventoryDrag(event, inventoryRow) {
@@ -1842,6 +1954,13 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       await skill.update({ "system.favorite": !skill.system.favorite });
       return;
     }
+    if (action === "toggle-item-pin") {
+      if (!this.isEditable) return;
+      const item = this.document.items.get(id);
+      if (!item) throw new Error(`Item ${id} is no longer on this character.`);
+      await item.update({ "system.favorite": !item.system.favorite });
+      return;
+    }
     if (action === "dossier-portrait") {
       if (!this.isEditable) return;
       new foundry.applications.apps.FilePicker.implementation({
@@ -1946,13 +2065,12 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
           .filter((pin, index, validPins) => (
             validPins.findIndex((other) => other.id === pin.id) === index
           ))
-          .slice(0, 3)
         : [];
       const existingIndex = pins.findIndex((pin) => pin.id === field.id);
       if (existingIndex >= 0) {
         pins.splice(existingIndex, 1);
       } else {
-        if (pins.length >= 3) {
+        if (pins.length >= (this.constructor.IS_ND_2077 === true ? 4 : 3)) {
           const counter = this.element.querySelector("[data-cpr-nd-pin-counter]");
           if (counter) {
             counter.classList.remove("is-shaking");
@@ -2071,6 +2189,21 @@ export default class CPRCharacterActorSheetND extends CPRCharacterActorSheetV2 {
       metaKey: event.metaKey,
       type: event.type,
     });
+  }
+
+  #updateTargetIndicator() {
+    const indicators = this.element?.querySelectorAll("[data-cpr-nd-target-indicator]");
+    if (!indicators?.length) return;
+    const targets = Array.from(game.user.targets ?? []);
+    const label = targets.length === 0
+      ? "NO TARGET"
+      : targets.length === 1
+        ? targets[0].name
+        : "MULTIPLE TARGETS";
+    for (const indicator of indicators) {
+      indicator.textContent = label;
+      indicator.title = label;
+    }
   }
 
   #filterSkillsByRank(surface, filter) {

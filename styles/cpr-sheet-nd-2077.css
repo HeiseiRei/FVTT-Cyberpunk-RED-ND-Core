@@ -1155,3 +1155,1057 @@
   flex-wrap: wrap;
   justify-content: flex-end;
 }
+
+.cpr-sheet-nd-2077 .cpr-nd-surface {
+  container-name: nd-sheet;
+  container-type: inline-size;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-dashboard {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-columns {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 27fr) minmax(0, 38fr) minmax(0, 35fr);
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-left {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-center {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-right {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-column {
+  min-width: 0;
+  gap: 9px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-dashboard .cpr-nd-panel {
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid #35414c;
+  border-radius: 0;
+  background: linear-gradient(145deg, #18212a, #111820 72%);
+  box-shadow: none;
+  clip-path: none;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-dashboard .cpr-nd-panel::after {
+  display: none;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-dashboard .cpr-nd-panel-label {
+  min-width: 0;
+  border-bottom-color: #35414c;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-dashboard .cpr-nd-panel-label > span:first-child {
+  color: #d7e0e5;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-dashboard :is(button, input, .cpr-nd-panel, .cpr-nd-entry-unpin) {
+  border-radius: 0;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-dashboard :is(.cpr-nd-lifepath, .cpr-nd-role-panel, .cpr-nd-chrome,
+.cpr-nd-vitals, .cpr-nd-death, .cpr-nd-spine-panel, .cpr-nd-favorites, .cpr-nd-weapons,
+.cpr-nd-armor, .cpr-nd-gear) {
+  min-width: 0;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-dashboard :is(.cpr-nd-pinned-lifepath-entry, .cpr-nd-weapon,
+.cpr-nd-weapon-empty) {
+  position: relative;
+  min-width: 0;
+  background: #0b1218;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-dashboard :is(.cpr-nd-pinned-lifepath-entry, .cpr-nd-weapon,
+.cpr-nd-weapon-empty)::before {
+  position: absolute;
+  top: 5%;
+  bottom: 5%;
+  left: 0;
+  width: 3px;
+  background: var(--cpr-nd-orange);
+  content: "";
+  pointer-events: none;
+  transition: background-color 140ms ease;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-dashboard :is(.cpr-nd-pinned-lifepath-entry, .cpr-nd-weapon):hover::before,
+.cpr-sheet-nd-2077 .cpr-nd-dashboard :is(.cpr-nd-pinned-lifepath-entry, .cpr-nd-weapon):focus-within::before {
+  background: #ffd77d;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-pinned-lifepath {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-pinned-lifepath-entry {
+  min-height: 72px;
+  padding-left: 3px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-pinned-lifepath-record {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 7px 8px;
+  border: 0;
+  color: var(--cpr-nd-ink);
+  background: transparent;
+  text-align: left;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-pinned-lifepath-record small {
+  color: var(--cpr-nd-yellow);
+  font: 700 0.62rem "CPR ND Mono", monospace;
+  text-transform: uppercase;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-pinned-lifepath-record span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #d2dbe0;
+  font: 0.68rem/1.35 "CPR ND Mono", monospace;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-pinned-lifepath-empty {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-left: 3px;
+  color: #82909a;
+  background: #0b1218;
+  font: 700 0.65rem "CPR ND Mono", monospace;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-pinned-lifepath-empty::before {
+  width: 3px;
+  align-self: stretch;
+  margin: 4px 0;
+  background: var(--cpr-nd-orange);
+  content: "";
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-pinned-lifepath-empty span:first-child {
+  color: var(--cpr-nd-orange);
+  font-size: 1.15rem;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-role-list {
+  display: grid;
+  gap: 3px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-role-entry {
+  min-width: 0;
+  border-bottom: 1px solid #2c3943;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-role-entry summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 31px;
+  color: var(--cpr-nd-ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-role-entry summary::-webkit-details-marker {
+  display: none;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-role-entry summary::before {
+  grid-column: 1;
+  grid-row: 1;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 4px solid var(--cpr-nd-cyan);
+  content: "";
+  transform: translateX(-8px);
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-role-entry summary > span {
+  grid-column: 1;
+  grid-row: 1;
+  overflow: hidden;
+  padding-left: 2px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-role-entry summary > strong {
+  color: var(--cpr-nd-cyan);
+  font: 700 0.62rem "CPR ND Mono", monospace;
+  white-space: nowrap;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-role-entry summary > small {
+  color: var(--cpr-nd-yellow);
+  font: 700 0.55rem "CPR ND Mono", monospace;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-role-entry[open] summary::before {
+  transform: translateX(-8px) rotate(90deg);
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-role-details {
+  display: grid;
+  gap: 5px;
+  padding: 2px 0 8px 8px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-role-points,
+.cpr-sheet-nd-2077 .cpr-nd-role-description {
+  margin: 0;
+  color: #a7b3ba;
+  font-size: 0.62rem;
+  line-height: 1.4;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-solo-awareness-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-solo-awareness-entry,
+.cpr-sheet-nd-2077 .cpr-nd-role-ability {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 26px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px 4px 9px;
+  color: #d9e1e5;
+  background: #0b1218;
+  font-size: 0.58rem;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-solo-awareness-entry::before,
+.cpr-sheet-nd-2077 .cpr-nd-role-ability::before {
+  position: absolute;
+  top: 5%;
+  bottom: 5%;
+  left: 0;
+  width: 3px;
+  background: var(--cpr-nd-cyan);
+  content: "";
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-solo-awareness-entry span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-solo-awareness-entry b,
+.cpr-sheet-nd-2077 .cpr-nd-role-ability b {
+  flex: none;
+  color: var(--cpr-nd-cyan);
+  font: 700 0.68rem "CPR ND Mono", monospace;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-cyber-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 5px;
+  max-height: 18rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-cyber-entry,
+.cpr-sheet-nd-2077 .cpr-nd-gear-entry {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  background: #0b1218;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-cyber-entry::before,
+.cpr-sheet-nd-2077 .cpr-nd-gear-entry::before,
+.cpr-sheet-nd-2077 .cpr-nd-armor-name::before,
+.cpr-sheet-nd-2077 .cpr-nd-quick-check::before {
+  position: absolute;
+  top: 5%;
+  bottom: 5%;
+  left: 0;
+  width: 3px;
+  background: var(--cpr-nd-cyan);
+  content: "";
+  pointer-events: none;
+  transition: background-color 140ms ease;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-cyber-entry:hover::before,
+.cpr-sheet-nd-2077 .cpr-nd-cyber-entry:focus-within::before,
+.cpr-sheet-nd-2077 .cpr-nd-gear-entry:hover::before,
+.cpr-sheet-nd-2077 .cpr-nd-gear-entry:focus-within::before,
+.cpr-sheet-nd-2077 .cpr-nd-quick-check:hover::before,
+.cpr-sheet-nd-2077 .cpr-nd-quick-check:focus-within::before {
+  background: #8bfbff;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-cyber-row {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px 5px 10px;
+  border: 0;
+  color: var(--cpr-nd-ink);
+  background: transparent !important;
+  text-align: left;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-cyber-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.62rem;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-cyber-row small {
+  flex: none;
+  color: #91a0a9;
+  font-size: 0.56rem;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-entry-unpin {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 1;
+  display: inline-flex;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  color: var(--cpr-nd-orange);
+  background: #101820;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease, color 120ms ease;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-pinned-lifepath-entry:hover .cpr-nd-entry-unpin,
+.cpr-sheet-nd-2077 .cpr-nd-cyber-entry:hover .cpr-nd-entry-unpin,
+.cpr-sheet-nd-2077 .cpr-nd-quick-check:hover .cpr-nd-entry-unpin,
+.cpr-sheet-nd-2077 .cpr-nd-gear-entry:hover .cpr-nd-entry-unpin,
+.cpr-sheet-nd-2077 .cpr-nd-entry-unpin:focus-visible {
+  opacity: 1;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-entry-unpin:hover:not(:disabled),
+.cpr-sheet-nd-2077 .cpr-nd-entry-unpin:focus-visible {
+  color: #fff;
+  outline: 1px solid var(--cpr-nd-cyan);
+  outline-offset: -1px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-favorites {
+  min-height: 0;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-favorite-list,
+.cpr-sheet-nd-2077 .cpr-nd-quick-checks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 5px;
+  width: 100%;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-quick-check {
+  position: relative;
+  min-width: 0;
+  background: #0b1218;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-quick-skill-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 7px 5px 10px;
+  border: 0;
+  color: var(--cpr-nd-ink);
+  background: transparent !important;
+  text-align: left;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-quick-skill-card > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-quick-skill-card > b {
+  flex: none;
+  color: var(--cpr-nd-yellow);
+  font-variant-numeric: tabular-nums;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-quick-check .cpr-nd-entry-unpin {
+  top: 0;
+  right: 0;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon {
+  margin: 0 0 3px;
+  padding: 4px 6px 5px 8px;
+  border: 0;
+  transition: background-color 140ms ease;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon:hover,
+.cpr-sheet-nd-2077 .cpr-nd-weapon:focus-within {
+  background: #131e27;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-empty {
+  display: flex;
+  min-height: 48px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 8px 6px 11px;
+  color: #9aa8b0;
+  font: 700 0.62rem "CPR ND Mono", monospace;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-empty span {
+  color: #687983;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-2077 .cpr-nd-weapon-top {
+  display: block;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-type-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-type-row > small {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--cpr-nd-orange);
+  font: 700 0.55rem "CPR ND Mono", monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-name {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 1px;
+  padding: 0;
+  border: 0;
+  color: var(--cpr-nd-ink);
+  background: transparent;
+  font: 700 0.9rem/1.2 "CPR ND Oswald", sans-serif;
+  overflow: visible;
+  text-align: left;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-top > .cpr-nd-item-name {
+  width: 100%;
+  font-size: 0.9rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-target-status {
+  min-width: 0;
+  overflow: hidden;
+  color: #9daab2;
+  font: 700 0.56rem "CPR ND Mono", monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-primary-actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-2077 .cpr-nd-weapon-primary-actions {
+  grid-column: auto;
+  grid-row: auto;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-actions {
+  gap: 3px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-actions button {
+  min-height: 24px;
+  padding: 3px 5px;
+  border: 1px solid #53616b;
+  color: #e6ecef;
+  background: #121b22;
+  font-size: 0.6rem;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-actions button[data-cpr-nd-action="roll-weapon"] {
+  border-color: var(--cpr-nd-crimson);
+  color: #ff7b8b;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-actions button:hover:not(:disabled),
+.cpr-sheet-nd-2077 .cpr-nd-weapon-actions button:focus-visible {
+  background: #1c2a34;
+  box-shadow: none;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-load-actions {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-load-actions button {
+  font-size: 0.56rem;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-utility-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-2077 .cpr-nd-weapon-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 4px;
+  margin-top: 1px;
+  padding: 3px 0 1px;
+  border-top: 1px solid #293741;
+  border-bottom: 1px solid #293741;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-stat > small {
+  color: #8797a0;
+  font: 700 0.5rem "CPR ND Mono", monospace;
+  line-height: 1;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-ammo-stat {
+  cursor: help;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-stat-value {
+  display: block;
+  min-height: 0;
+  margin: 5px 0 0;
+  padding: 0;
+  border: 0;
+  font: 700 0.68rem/1.1 "CPR ND Mono", monospace;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-stat > b {
+  overflow: hidden;
+  color: var(--cpr-nd-ink);
+  text-overflow: ellipsis;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-stat > button {
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--cpr-nd-crimson);
+  background: transparent;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-attack-row {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-attack-row > button {
+  width: 100%;
+  min-height: 28px;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-utility-row > button {
+  min-width: 0;
+  min-height: 28px;
+  padding: 5px 3px;
+  font-size: 0.56rem;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-weapon-utility-row > button[aria-pressed="true"] {
+  border-color: var(--cpr-nd-yellow);
+  color: var(--cpr-nd-yellow);
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(75px, auto) auto auto;
+  grid-template-rows: repeat(2, minmax(34px, auto));
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-grid:has(.cpr-nd-armor-sp[data-zone="head"]):not(:has(.cpr-nd-armor-sp[data-zone="body"])),
+.cpr-sheet-nd-2077 .cpr-nd-armor-grid:has(.cpr-nd-armor-sp[data-zone="body"]):not(:has(.cpr-nd-armor-sp[data-zone="head"])) {
+  grid-template-rows: minmax(34px, auto);
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-grid:has(.cpr-nd-armor-sp[data-zone="body"]):not(:has(.cpr-nd-armor-sp[data-zone="head"])) [data-zone="body"] {
+  grid-row: 1;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-name {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  align-self: stretch;
+  padding: 5px 6px 5px 10px;
+  border: 0;
+  color: var(--cpr-nd-ink);
+  background: #0b1218;
+  font-size: 0.6rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-name[data-zone="head"],
+.cpr-sheet-nd-2077 .cpr-nd-armor-sp[data-zone="head"],
+.cpr-sheet-nd-2077 .cpr-nd-armor-minus[data-zone="head"],
+.cpr-sheet-nd-2077 .cpr-nd-armor-repair[data-zone="head"] {
+  grid-row: 1;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-name[data-zone="body"],
+.cpr-sheet-nd-2077 .cpr-nd-armor-sp[data-zone="body"],
+.cpr-sheet-nd-2077 .cpr-nd-armor-minus[data-zone="body"],
+.cpr-sheet-nd-2077 .cpr-nd-armor-repair[data-zone="body"] {
+  grid-row: 2;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-name {
+  grid-column: 1;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-name.is-dual {
+  grid-row: 1 / span 2;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-sp {
+  display: flex;
+  grid-column: 2;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 5px;
+  color: #aeb9bf;
+  background: #0b1218;
+  font-size: 0.58rem;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-sp b {
+  color: var(--cpr-nd-cyan);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-minus {
+  grid-column: 3;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-repair {
+  grid-column: 4;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-repair.is-dual {
+  grid-row: 1 / span 2;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-grid button {
+  min-width: 42px;
+  min-height: 0;
+  height: 100%;
+  align-self: stretch;
+  padding: 3px 5px;
+  border: 1px solid #45545e;
+  color: #dce5e9;
+  background: #111a20;
+  font: 700 0.53rem "CPR ND Mono", monospace;
+  white-space: nowrap;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-grid button:hover:not(:disabled),
+.cpr-sheet-nd-2077 .cpr-nd-armor-grid button:focus-visible {
+  border-color: var(--cpr-nd-cyan);
+  background: #18252d;
+  box-shadow: none;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-grid .cpr-nd-armor-name {
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: #0b1218;
+  font: 0.6rem/1.3 "CPR ND Mono", monospace;
+  white-space: normal;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-grid .cpr-nd-armor-name::before {
+  top: 5%;
+  bottom: 5%;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-armor-grid .repair {
+  color: var(--cpr-nd-cyan);
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-gear-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  max-height: 14rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-gear-entry {
+  min-height: 36px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-gear-open {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 5px 7px 5px 10px;
+  border: 0;
+  color: var(--cpr-nd-ink);
+  background: transparent;
+  text-align: left;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-gear-open > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.61rem;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-gear-open > b {
+  flex: none;
+  color: #9aa8b0;
+  font: 700 0.57rem "CPR ND Mono", monospace;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #a7b3ba;
+  font-size: 0.58rem;
+  white-space: nowrap;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-sync-status i {
+  width: 6px;
+  height: 6px;
+  background: #73828a;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-sync-status.is-seriously-wounded i,
+.cpr-sheet-nd-2077 .cpr-nd-sync-status.is-mortally-wounded i {
+  background: var(--cpr-nd-crimson);
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-sync-status.is-lightly-wounded i {
+  background: var(--cpr-nd-orange);
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-sync-status.is-not-wounded i {
+  background: var(--cpr-nd-cyan);
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals .cpr-nd-vital-hp input {
+  color: var(--cpr-nd-ink);
+  font: 700 1.55rem/1 "CPR ND Oswald", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals.is-seriously-wounded .cpr-nd-vital-hp input {
+  color: var(--cpr-nd-crimson);
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-vitals .cpr-nd-vital > div > span {
+  color: #91a0a9;
+  font-size: 0.75rem;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-death-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 35px;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-death-readout {
+  display: grid;
+  min-width: 0;
+  color: #e4ebee;
+  font: 700 0.76rem "CPR ND Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-death-readout > span {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-death-hover {
+  opacity: 0;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-death-content:is(:hover, :focus-within) .cpr-nd-death-default {
+  opacity: 0;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-death-content:is(:hover, :focus-within) .cpr-nd-death-hover {
+  opacity: 1;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-death-content button {
+  min-width: 58px;
+  min-height: 31px;
+  padding: 4px 8px;
+  border: 1px solid var(--cpr-nd-crimson);
+  color: #ff7b8b;
+  background: #15191e;
+  font: 700 0.65rem "CPR ND Mono", monospace;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-death-content button:hover:not(:disabled),
+.cpr-sheet-nd-2077 .cpr-nd-death-content button:focus-visible {
+  background: #20232a;
+  box-shadow: none;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-spine-panel .cpr-nd-stat > button {
+  font-weight: 700;
+  text-shadow: none;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-spine-panel .cpr-nd-stat-value input {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-spine-panel .cpr-nd-stat-cable {
+  opacity: 0.58;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-dashboard :is(button, summary):focus-visible {
+  outline: 2px solid var(--cpr-nd-cyan);
+  outline-offset: 2px;
+}
+
+@container nd-sheet (max-width: 1099px) and (min-width: 701px) {
+  .cpr-sheet-nd-2077 .cpr-nd-header {
+    grid-template-columns: minmax(125px, 0.8fr) minmax(150px, 1.8fr) minmax(130px, 0.8fr);
+    gap: 8px;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-columns {
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+    gap: 8px;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-center {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-left {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-right {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@container nd-sheet (max-width: 899px) and (min-width: 701px) {
+  .cpr-sheet-nd-2077 .cpr-nd-right {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-weapons {
+    grid-column: 1 / -1;
+  }
+}
+
+@container nd-sheet (max-width: 700px) {
+  .cpr-sheet-nd-2077 .cpr-nd-header {
+    grid-template-columns: minmax(100px, 0.7fr) minmax(0, 1.5fr);
+    gap: 6px;
+    min-height: 0;
+    padding: 8px;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-brand small {
+    display: none;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-header-meta {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-role {
+    display: flex;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-center,
+  .cpr-sheet-nd-2077 .cpr-nd-left,
+  .cpr-sheet-nd-2077 .cpr-nd-right {
+    grid-column: 1;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-center {
+    grid-row: 1;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-left {
+    grid-row: 2;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-right {
+    display: flex;
+    grid-row: 3;
+  }
+
+  .cpr-sheet-nd-2077 .cpr-nd-right .cpr-nd-panel {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cpr-sheet-nd-2077 .cpr-nd-dashboard * {
+    transition-duration: 0.01ms;
+  }
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-spine-panel .cpr-nd-bottom-grid > .cpr-nd-panel {
+  padding: 6px 5px;
+  border-color: #2b3749;
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 2%), transparent 40%) padding-box,
+    linear-gradient(#171d27, #111720) padding-box;
+  box-shadow: 0 0 8px rgb(255 60 87 / 8%);
+  clip-path: none;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-spine-panel .cpr-nd-bottom-grid > .cpr-nd-panel > .cpr-nd-panel-label {
+  border-bottom-color: #2b3749;
+}
+
+.cpr-sheet-nd-2077 .cpr-nd-spine-panel .cpr-nd-luck > .cpr-nd-panel-label > span:first-child {
+  color: var(--cpr-nd-yellow);
+}
