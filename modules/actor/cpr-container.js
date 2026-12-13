@@ -2,6 +2,7 @@
 import SystemUtils from "../utils/cpr-systemUtils.js";
 import LOGGER from "../utils/cpr-logger.js";
 import Rules from "../utils/cpr-rules.js";
+import { stackIdenticalItem } from "../item/stacking.js";
 
 /**
  * Container actors function like loot boxes, player or party stashes, stores, and
@@ -143,46 +144,9 @@ export default class CPRContainerActor extends Actor {
     await this.updateEmbeddedDocuments("Item", updateList);
   }
 
-  /**
-   * automaticallyStackItems searches for an identical item on the actor
-   * and if found increments the amount and price for the item on the actor
-   * instead of adding it as a new item.
-   *
-   * @param {Object} newItem - an object containing the new item
-   * @returns {boolean} - true if thee item should be added normally
-   *                    - false if it has been stacked on an existing item
-   */
+  /** Stack compatible items while retaining the existing document and ID. */
   automaticallyStackItems(newItem) {
-    const itemTemplates = SystemUtils.getMixins(newItem.type);
-    if (itemTemplates.includes("stackable")) {
-      const itemMatch = this.items.find(
-        (i) => i.type === newItem.type && i.name === newItem.name
-      );
-      if (itemMatch) {
-        const canStack = !(
-          itemTemplates.includes("upgradable") &&
-          itemMatch.system.installedUpgrades.length === 0
-        );
-        if (canStack) {
-          let oldAmount = parseInt(itemMatch.system.amount, 10);
-          let addedAmount = parseInt(newItem.system.amount, 10);
-          if (Number.isNaN(oldAmount)) {
-            oldAmount = 1;
-          }
-          if (Number.isNaN(addedAmount)) {
-            addedAmount = 1;
-          }
-          const newAmount = oldAmount + addedAmount;
-          return this.updateEmbeddedDocuments(
-            "Item",
-            [{ _id: itemMatch.id, "system.amount": newAmount }],
-            { diff: false }
-          );
-        }
-      }
-    }
-    // If not stackable, then return true to continue adding the item.
-    return [];
+    return stackIdenticalItem(this, newItem);
   }
 
   /**

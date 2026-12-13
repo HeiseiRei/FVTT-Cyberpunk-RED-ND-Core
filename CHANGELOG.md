@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed automatic stacking of identical plain gear and clothing. Items with installed contents or different saved properties stay separate.
+- Fixed purchases adding a second copy while a stack update was already in progress.
+
 - Fixed mixed inventory batches dropping unrelated items without IDs when another item was stacked or excluded as a core item.
 
 - Fixed program damage labels that could display a literal placeholder on item sheets.

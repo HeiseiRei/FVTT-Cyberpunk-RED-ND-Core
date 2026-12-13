@@ -231,7 +231,9 @@ export default class CPRContainerActorSheet extends CPRActorSheet {
 
     if (SystemUtils.hasMixin(item.type, "container")) {
       const cprInstallTree = item.createInstalledObjectData();
-      SystemUtils.SetInstallTree(transferredItemData.flags, cprInstallTree);
+      if (cprInstallTree.length) {
+        SystemUtils.SetInstallTree(transferredItemData.flags, cprInstallTree);
+      }
     }
 
     let cost = 0;
@@ -324,11 +326,10 @@ export default class CPRContainerActorSheet extends CPRActorSheet {
       await tradePartnerActor.deltaLedgerProperty("wealth", -1 * cost, reason);
       await this.actor.recordTransaction(cost, vendorReason, this.actor);
     }
-    if (
-      tradePartnerActor.automaticallyStackItems(
-        new CPRItem(transferredItemData)
-      ).length === 0
-    ) {
+    const stackedItems = await tradePartnerActor.automaticallyStackItems(
+      new CPRItem(transferredItemData)
+    );
+    if (stackedItems.length === 0) {
       await tradePartnerActor.createEmbeddedDocuments("Item", [
         transferredItemData,
       ]);
