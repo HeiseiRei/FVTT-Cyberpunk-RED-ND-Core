@@ -1,4 +1,4 @@
-# Cyberpunk RED — Next
+# CPR ND Core
 
 [![Foundry VTT](https://img.shields.io/badge/Foundry%20VTT-v14-orange.svg)](https://foundryvtt.com/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
@@ -39,9 +39,11 @@ https://github.com/HeiseiRei/FVTT-Cyberpunk-RED-ND-Core/releases/latest/download
 
 ## Acknowledgements & Credits
 
-This fork stands on the shoulders of giants. We express our deepest gratitude to **The Project Red Team** and the contributors of the original [FVTT Cyberpunk RED - Core](https://gitlab.com/cyberpunk-red-team/fvtt-cyberpunk-red-core) project on GitLab. 
+See [credits](CREDITS.md) for ND development, upstream contributors and font authors.
 
-Their immense dedication and foundational architecture made playing Cyberpunk RED on Foundry possible for thousands of groups around the world. This repository exists solely to honor and continue that work.
+ND Core began as a fork of [FVTT Cyberpunk RED - Core](https://gitlab.com/cyberpunk-red-team/fvtt-cyberpunk-red-core). We used the original project's source code as the foundation for this independent system.
+
+Thank you to **The Project Red Team** and every contributor to the original system for bringing Cyberpunk RED to Foundry VTT and sharing your work with the community.
 
 ---
 

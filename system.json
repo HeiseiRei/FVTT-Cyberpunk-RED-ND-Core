@@ -4,7 +4,7 @@
     "featureVideoURL": ""
   },
   "id": "cyberpunk-red-core",
-  "title": "Cyberpunk RED - ND Core",
+  "title": "CPR ND Core",
   "description": "Community-maintained Cyberpunk RED system for Foundry VTT",
   "compatibility": {
     "minimum": 14,
@@ -13,7 +13,7 @@
   },
   "authors": [
     {
-      "name": "HeiseiRei",
+      "name": "Heiseirei",
       "url": "https://github.com/HeiseiRei/FVTT-Cyberpunk-RED-ND-Core"
     }
   ],
